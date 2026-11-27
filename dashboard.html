@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kay Teaches Typing | PrintKay's Tech</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050505',
+            slateElevated: '#0D0D0D',
+            cyanElectric: '#00F0FF',
+            emeraldPulse: '#10B981',
+            crimsonNeon: '#FF2A5F',
+            amberGold: '#F59E0B',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-obsidian: #050505;
+      --bg-elevated: #0D0D0D;
+      --glass-bg: rgba(20, 20, 24, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --cyan: #00F0FF;
+      --emerald: #10B981;
+      --crimson: #FF2A5F;
+      --amber: #F59E0B;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: #F3F4F6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Cyber-Studio Glow */
+    .ambient-bg {
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.07), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.06), transparent 35%);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+    }
+
+    .glass-panel {
+      background: rgba(13, 13, 16, 0.92);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00F0FF; }
+
+    /* Zero-Shift Monospace Typing Viewport */
+    .typing-viewport {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-ligatures: none;
+      letter-spacing: 0.02em;
+      line-height: 2.1rem;
+      user-select: none;
+      position: relative;
+    }
+
+    .char-untyped { color: #6B7280; }
+    .char-correct { color: #10B981; text-shadow: 0 0 10px rgba(16, 185, 129, 0.25); }
+    .char-incorrect {
+      color: #FF2A5F;
+      background-color: rgba(255, 42, 95, 0.2);
+      border-bottom: 2px solid #FF2A5F;
+      border-radius: 2px;
+    }
+    .char-corrected { color: #F59E0B; }
+
+    .caret-active {
+      position: relative;
+    }
+    .caret-active::before {
+      content: '';
+      position: absolute;
+      left: -1px;
+      top: 3px;
+      bottom: 3px;
+      width: 2.5px;
+      background-color: #00F0FF;
+      box-shadow: 0 0 10px #00F0FF, 0 0 20px #00F0FF;
+      animation: caretPulse 1s infinite;
+    }
+
+    @keyframes caretPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .shake-anim { animation: shakeError 0.18s ease-in-out; }
+
+    /* Virtual Keyboard Styling */
+    .v-key {
+      transition: all 0.08s ease;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .v-key-target {
+      background: rgba(0, 240, 255, 0.22) !important;
+      border-color: #00F0FF !important;
+      color: #00F0FF !important;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.45), inset 0 0 8px rgba(0, 240, 255, 0.3);
+      transform: translateY(-1px);
+    }
+    .v-key-pressed {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.8);
+    }
+    .v-key-error {
+      background: rgba(255, 42, 95, 0.35) !important;
+      border-color: #FF2A5F !important;
+      color: #FF2A5F !important;
+    }
+
+    /* Finger Zone Color Indicators */
+    .fz-pinky { border-bottom: 3px solid #ec4899; }
+    .fz-ring { border-bottom: 3px solid #f59e0b; }
+    .fz-middle { border-bottom: 3px solid #10b981; }
+    .fz-index { border-bottom: 3px solid #00F0FF; }
+    .fz-thumb { border-bottom: 3px solid #8b5cf6; }
+
+    /* Print Styles for Certificate */
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-printable, #certificate-printable * { visibility: visible; }
+      #certificate-printable {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #0a0a0d !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="ambient-bg min-h-screen flex flex-col selection:bg-cyanElectric selection:text-obsidian">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/10 px-4 lg:px-6 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyanElectric to-emeraldPulse p-[1px] shadow-lg shadow-cyanElectric/20">
+          <div class="w-full h-full bg-obsidian rounded-xl flex items-center justify-center">
+            <i data-lucide="keyboard" class="w-5 h-5 text-cyanElectric"></i>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-lg tracking-tight text-white">Kay Teaches Typing</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cyanElectric/15 text-cyanElectric border border-cyanElectric/30">PRO v2.6</span>
+          </div>
+          <p class="text-[11px] text-gray-400">Built by <span class="text-cyanElectric font-medium">PrintKay's Tech</span> • PrintKay's Digital Enterprise</p>
+        </div>
+      </div>
+
+      <!-- Center Telemetry Pills -->
+      <div class="hidden xl:flex items-center gap-3">
+        <div class="px-3.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center gap-2">
+          <i data-lucide="flame" class="w-4 h-4 text-amberGold"></i>
+          <span class="text-xs text-gray-400">Streak:</span>
+          <span id="hdr-streak" class="font-mono font-bold text-sm text-white">1 Day</span>
+        </div>
+        <div class="px-3.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center gap-2">
+          <i data-lucide="award" class="w-4 h-4 text-cyanElectric"></i>
+          <span id="hdr-level" class="font-mono font-bold text-sm text-cyanElectric">LVL 1 • Novice</span>
+          <div class="w-20 h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div id="hdr-xp-bar" class="h-full bg-gradient-to-r from-cyanElectric to-emeraldPulse" style="width: 15%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Sound, Virtual Hands, Multi-User Profile -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Virtual Hands Toggle -->
+        <button id="toggle-hands-btn" title="Toggle Virtual Keyboard & Hand Guide" class="px-3 py-2 rounded-xl bg-cyanElectric/15 border border-cyanElectric/40 text-cyanElectric text-xs font-medium flex items-center gap-1.5 hover:bg-cyanElectric/25 transition">
+          <i data-lucide="hand" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Hands: ON</span>
+        </button>
+
+        <!-- Mechanical Switch Sound Selector -->
+        <div class="relative">
+          <select id="sound-profile-select" aria-label="Mechanical Switch Sound" class="appearance-none bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 rounded-xl pl-3 pr-8 py-2 text-xs font-medium text-gray-200 focus:outline-none focus:border-cyanElectric cursor-pointer">
+            <option value="thocky" class="bg-zinc-900">🔊 Thocky Linear</option>
+            <option value="clicky" class="bg-zinc-900">🔊 Clicky Blue</option>
+            <option value="typewriter" class="bg-zinc-900">🔔 Typewriter Bell</option>
+            <option value="muted" class="bg-zinc-900">🔇 Muted</option>
+          </select>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        </div>
+
+        <!-- Student Profile Switcher Button -->
+        <button id="open-profile-modal-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 transition">
+          <div id="hdr-avatar" class="w-7 h-7 rounded-lg bg-gradient-to-tr from-cyanElectric to-emeraldPulse text-obsidian font-display font-bold text-xs flex items-center justify-center">PK</div>
+          <div class="text-left hidden sm:block">
+            <div id="hdr-username" class="text-xs font-semibold text-white leading-tight">Trainee 01</div>
+            <div class="text-[10px] text-emeraldPulse font-mono">Switch / Backup</div>
+          </div>
+          <i data-lucide="users" class="w-3.5 h-3.5 text-gray-400"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE CONTAINER -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto flex relative">
+
+    <!-- LEFT SIDEBAR NAVIGATION -->
+    <aside id="sidebar-nav" class="fixed lg:sticky top-[65px] left-0 z-30 h-[calc(100vh-65px)] w-64 glass-panel border-r border-white/10 p-4 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <nav class="space-y-1.5 overflow-y-auto pr-1">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-gray-500 px-3 pb-1">Training Modules</div>
+
+        <button data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-cyanElectric/15 text-cyanElectric border border-cyanElectric/30 transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>01. Command Dashboard</span>
+        </button>
+
+        <button data-nav="coach" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+          <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+          <span>02. Kay's AI Coach</span>
+        </button>
+
+        <button data-nav="curriculum" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          <span>03. Curriculum (5 Tiers)</span>
+        </button>
+
+        <button data-nav="arcade" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+          <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+          <span>04. Arcade Games</span>
+        </button>
+
+        <button data-nav="lab" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+          <i data-lucide="code-2" class="w-4 h-4"></i>
+          <span>05. Modern Practice Lab</span>
+        </button>
+
+        <button data-nav="tests" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+          <i data-lucide="timer" class="w-4 h-4"></i>
+          <span>06. Speed & Endurance</span>
+        </button>
+
+        <button data-nav="certificate" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+          <i data-lucide="badge-check" class="w-4 h-4"></i>
+          <span>07. Official Certificate</span>
+        </button>
+      </nav>
+
+      <!-- Kay AI Quick Status Card in Sidebar -->
+      <div class="mt-4 p-3.5 rounded-2xl bg-gradient-to-b from-cyanElectric/10 to-transparent border border-cyanElectric/20">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="w-2 h-2 rounded-full bg-emeraldPulse animate-ping"></span>
+          <span class="text-xs font-display font-bold text-white">Kay AI Telemetry</span>
+        </div>
+        <p id="sidebar-coach-tip" class="text-[11px] text-gray-300 leading-relaxed">
+          Keep wrists elevated and anchor index fingers on <span class="font-mono text-cyanElectric">F</span> and <span class="font-mono text-cyanElectric">J</span>.
+        </p>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT STAGE -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto space-y-6">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: COMMAND DASHBOARD                                 -->
+      <!-- ========================================================= -->
+      <section id="view-dashboard" class="view-section space-y-6">
+        <!-- Hero Banner -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+          <div class="absolute right-0 top-0 w-72 h-72 bg-cyanElectric/10 blur-3xl rounded-full pointer-events-none"></div>
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+            <div class="space-y-2 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emeraldPulse/15 border border-emeraldPulse/30 text-emeraldPulse text-xs font-mono">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> PrintKay's Digital Enterprise • ICT Training Suite
+              </div>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">
+                Welcome back, <span id="dash-welcome-name" class="text-cyanElectric">Trainee 01</span>!
+              </h2>
+              <p id="dash-coach-message" class="text-sm text-gray-300 leading-relaxed">
+                Kay has analyzed your keystroke patterns. Ready to boost your Net WPM and master touch-typing without looking down?
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="switchView('coach')" class="px-5 py-3 rounded-2xl bg-cyanElectric text-obsidian font-display font-bold text-sm hover:brightness-110 transition flex items-center gap-2 shadow-lg shadow-cyanElectric/25">
+                <i data-lucide="zap" class="w-4 h-4"></i> Run 60s Diagnostic
+              </button>
+              <button onclick="switchView('curriculum')" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-display font-semibold text-sm border border-white/15 transition flex items-center gap-2">
+                <i data-lucide="play" class="w-4 h-4"></i> Continue Lesson
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between text-gray-400 text-xs mb-2">
+              <span>Best Net WPM</span>
+              <i data-lucide="gauge" class="w-4 h-4 text-cyanElectric"></i>
+            </div>
+            <div id="kpi-best-wpm" class="font-mono font-bold text-3xl text-white">0</div>
+            <div id="kpi-avg-wpm" class="text-xs text-emeraldPulse mt-1 font-mono">Avg: 0 WPM</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between text-gray-400 text-xs mb-2">
+              <span>Average Accuracy</span>
+              <i data-lucide="target" class="w-4 h-4 text-emeraldPulse"></i>
+            </div>
+            <div id="kpi-accuracy" class="font-mono font-bold text-3xl text-white">100%</div>
+            <div class="text-xs text-gray-400 mt-1">Target: ≥ 95.0%</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between text-gray-400 text-xs mb-2">
+              <span>Lessons Completed</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-amberGold"></i>
+            </div>
+            <div id="kpi-lessons" class="font-mono font-bold text-3xl text-white">0 / 25</div>
+            <div id="kpi-stars" class="text-xs text-amberGold mt-1 font-mono">★ 0 Stars Earned</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between text-gray-400 text-xs mb-2">
+              <span>Total Keystrokes</span>
+              <i data-lucide="activity" class="w-4 h-4 text-purple-400"></i>
+            </div>
+            <div id="kpi-keystrokes" class="font-mono font-bold text-3xl text-white">0</div>
+            <div id="kpi-weakest-key" class="text-xs text-crimsonNeon mt-1 font-mono">Weakest Key: None</div>
+          </div>
+        </div>
+
+        <!-- Analytics Row: 7-Day Progress Chart & Interactive Keystroke Heatmap -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <!-- 7-Day WPM & Accuracy Chart -->
+          <div class="xl:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-display font-bold text-base text-white">WPM & Accuracy Telemetry</h3>
+                <p class="text-xs text-gray-400">Last 10 recorded sessions</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-mono">
+                <span class="flex items-center gap-1 text-cyanElectric"><span class="w-2.5 h-2.5 rounded-full bg-cyanElectric"></span> WPM</span>
+                <span class="flex items-center gap-1 text-emeraldPulse"><span class="w-2.5 h-2.5 rounded-full bg-emeraldPulse"></span> Acc%</span>
+              </div>
+            </div>
+            <div class="relative w-full h-56">
+              <canvas id="telemetry-chart" class="w-full h-full"></canvas>
+            </div>
+          </div>
+
+          <!-- Interactive Per-Key Latency & Error Heatmap -->
+          <div class="xl:col-span-7 glass-card rounded-3xl p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display font-bold text-base text-white">Interactive Keystroke Heatmap</h3>
+                <p class="text-xs text-gray-400">Hover any key to inspect average latency (ms) and error rate (%)</p>
+              </div>
+              <div id="heatmap-tooltip" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 font-mono text-xs text-cyanElectric">
+                Hover a key for telemetry
+              </div>
+            </div>
+            <div id="heatmap-keyboard-container" class="space-y-1.5 select-none overflow-x-auto pb-2"></div>
+            <div class="flex items-center justify-end gap-4 mt-3 text-[11px] font-mono text-gray-400">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-white/10 inline-block"></span> Untested</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-cyanElectric/40 inline-block"></span> Fast (&lt;140ms)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amberGold/50 inline-block"></span> Moderate</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-crimsonNeon/60 inline-block"></span> High Error / Slow</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: KAY'S AI COACH & DIAGNOSTIC                       -->
+      <!-- ========================================================= -->
+      <section id="view-coach" class="view-section hidden space-y-6">
+        <div class="glass-card rounded-3xl p-6 border-l-4 border-cyanElectric">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-cyanElectric/20 border border-cyanElectric/40 flex items-center justify-center shrink-0">
+                <i data-lucide="bot" class="w-6 h-6 text-cyanElectric"></i>
+              </div>
+              <div>
+                <h2 class="font-display font-bold text-xl text-white">Kay's Diagnostic & Adaptive AI Coach</h2>
+                <p id="coach-analysis-text" class="text-sm text-gray-300 mt-1">
+                  Run the 60-Second Placement Diagnostic to benchmark your tier, or launch an Adaptive Weak-Key Drill tailored to your slowest fingers.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+              <button onclick="startTypingSession('diagnostic')" class="px-4 py-2.5 rounded-xl bg-cyanElectric text-obsidian font-display font-bold text-xs hover:brightness-110 transition">
+                60s Placement Test
+              </button>
+              <button onclick="startTypingSession('adaptive')" class="px-4 py-2.5 rounded-xl bg-emeraldPulse/20 border border-emeraldPulse/40 text-emeraldPulse font-display font-bold text-xs hover:bg-emeraldPulse/30 transition">
+                Generate Weak-Key Drill
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weak Keys Breakdown Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="weak-keys-cards">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: STRUCTURED 5-TIER CURRICULUM                      -->
+      <!-- ========================================================= -->
+      <section id="view-curriculum" class="view-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-white">Structured Touch-Typing Curriculum</h2>
+            <p class="text-sm text-gray-400">Progressive mastery from Home Row Foundations to Nigerian & Global ICT Office Standards</p>
+          </div>
+          <div class="flex items-center gap-2 bg-white/5 p-1 rounded-xl border border-white/10" id="tier-filter-tabs">
+            <button data-tier="all" class="tier-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyanElectric text-obsidian">All Tiers</button>
+            <button data-tier="1" class="tier-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white">Tier 1</button>
+            <button data-tier="2" class="tier-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white">Tier 2</button>
+            <button data-tier="3" class="tier-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white">Tier 3</button>
+            <button data-tier="4" class="tier-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white">Tier 4 (Numpad)</button>
+            <button data-tier="5" class="tier-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white">Tier 5 (ICT Pro)</button>
+          </div>
+        </div>
+
+        <div id="curriculum-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ACTIVE TYPING ENGINE STAGE (Shared by Coach, Curriculum, Lab, Tests) -->
+      <!-- ========================================================= -->
+      <section id="active-typing-stage" class="hidden glass-card rounded-3xl p-5 sm:p-7 border border-cyanElectric/30 shadow-2xl space-y-5">
+        <!-- Session Header & Live Telemetry HUD -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="stage-badge" class="px-2.5 py-0.5 rounded-md bg-cyanElectric/15 text-cyanElectric font-mono text-xs font-bold">LESSON</span>
+              <h3 id="stage-title" class="font-display font-bold text-lg text-white">Home Row Foundations</h3>
+            </div>
+            <p id="stage-subtitle" class="text-xs text-gray-400 mt-0.5">Type the characters below. Press <kbd class="px-1.5 py-0.5 bg-white/10 rounded text-gray-200">ESC</kbd> anytime to restart.</p>
+          </div>
+
+          <!-- Live Metrics -->
+          <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+            <div class="text-center">
+              <div class="text-[10px] font-mono uppercase text-gray-400">Net WPM</div>
+              <div id="live-wpm" class="font-mono font-bold text-2xl text-cyanElectric">0</div>
+            </div>
+            <div class="text-center">
+              <div class="text-[10px] font-mono uppercase text-gray-400">Accuracy</div>
+              <div id="live-acc" class="font-mono font-bold text-2xl text-emeraldPulse">100%</div>
+            </div>
+            <div class="text-center">
+              <div class="text-[10px] font-mono uppercase text-gray-400">Consistency</div>
+              <div id="live-consistency" class="font-mono font-bold text-2xl text-white">100%</div>
+            </div>
+            <div class="text-center">
+              <div class="text-[10px] font-mono uppercase text-gray-400">Time</div>
+              <div id="live-timer" class="font-mono font-bold text-2xl text-amberGold">00:00</div>
+            </div>
+            <button onclick="restartCurrentSession()" title="Restart (ESC)" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+            <button onclick="closeTypingStage()" title="Close Session" class="p-2.5 rounded-xl bg-crimsonNeon/15 hover:bg-crimsonNeon/25 text-crimsonNeon border border-crimsonNeon/30">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+          <div id="stage-progress-bar" class="h-full bg-gradient-to-r from-cyanElectric to-emeraldPulse transition-all duration-150" style="width: 0%"></div>
+        </div>
+
+        <!-- Typing Prompt Box (Click to Focus) -->
+        <div id="typing-box-wrapper" tabindex="0" class="relative rounded-2xl bg-[#070709] border border-white/10 focus:border-cyanElectric/60 p-6 sm:p-8 outline-none cursor-text min-h-[160px] max-h-[240px] overflow-y-auto">
+          <div id="focus-overlay" class="hidden absolute inset-0 bg-obsidian/80 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
+            <div class="px-5 py-3 rounded-xl bg-cyanElectric text-obsidian font-display font-bold text-sm flex items-center gap-2">
+              <i data-lucide="mouse-pointer-click" class="w-4 h-4"></i> Click or press any key to resume typing
+            </div>
+          </div>
+          <div id="typing-text-display" class="typing-viewport text-xl sm:text-2xl tracking-wide break-words"></div>
+        </div>
+
+        <!-- Interactive QWERTY Virtual Keyboard + Left/Right Hand Finger Guide -->
+        <div id="virtual-keyboard-wrapper" class="pt-2 space-y-3">
+          <!-- Finger Instruction Banner -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-gray-400">Next Key:</span>
+              <span id="vk-next-char" class="px-2.5 py-0.5 rounded bg-cyanElectric/20 text-cyanElectric font-mono font-bold border border-cyanElectric/40">F</span>
+              <span class="text-gray-400 ml-2">Assigned Finger:</span>
+              <span id="vk-finger-label" class="font-semibold text-white">Left Index Finger</span>
+            </div>
+            <!-- Left & Right Hand Visual Indicator Pills -->
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-1" id="left-hand-visual">
+                <span class="text-[10px] font-mono text-gray-500 mr-1">L-HAND:</span>
+                <span data-finger="L-Pinky" class="hand-finger w-3 h-6 rounded-full bg-pink-500/25 border border-pink-500/40 transition-all" title="Left Pinky"></span>
+                <span data-finger="L-Ring" class="hand-finger w-3 h-7 rounded-full bg-amber-500/25 border border-amber-500/40 transition-all" title="Left Ring"></span>
+                <span data-finger="L-Middle" class="hand-finger w-3 h-8 rounded-full bg-emerald-500/25 border border-emerald-500/40 transition-all" title="Left Middle"></span>
+                <span data-finger="L-Index" class="hand-finger w-3 h-7 rounded-full bg-cyan-400/25 border border-cyan-400/40 transition-all" title="Left Index"></span>
+                <span data-finger="Thumb" class="hand-finger w-4 h-5 rounded-full bg-purple-500/25 border border-purple-500/40 transition-all" title="Thumb (Space)"></span>
+              </div>
+              <div class="flex items-center gap-1" id="right-hand-visual">
+                <span data-finger="Thumb" class="hand-finger w-4 h-5 rounded-full bg-purple-500/25 border border-purple-500/40 transition-all" title="Thumb (Space)"></span>
+                <span data-finger="R-Index" class="hand-finger w-3 h-7 rounded-full bg-cyan-400/25 border border-cyan-400/40 transition-all" title="Right Index"></span>
+                <span data-finger="R-Middle" class="hand-finger w-3 h-8 rounded-full bg-emerald-500/25 border border-emerald-500/40 transition-all" title="Right Middle"></span>
+                <span data-finger="R-Ring" class="hand-finger w-3 h-7 rounded-full bg-amber-500/25 border border-amber-500/40 transition-all" title="Right Ring"></span>
+                <span data-finger="R-Pinky" class="hand-finger w-3 h-6 rounded-full bg-pink-500/25 border border-pink-500/40 transition-all" title="Right Pinky"></span>
+                <span class="text-[10px] font-mono text-gray-500 ml-1">:R-HAND</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Virtual QWERTY Keys -->
+          <div id="virtual-keyboard" class="max-w-4xl mx-auto space-y-1.5 select-none"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: ARCADE TYPING GAMES (4 CANVAS MINI-GAMES)         -->
+      <!-- ========================================================= -->
+      <section id="view-arcade" class="view-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-white">Mavis-Inspired Cyber Arcade</h2>
+            <p class="text-sm text-gray-400">Build reflex speed and zero-error muscle memory through 60fps HTML5 Canvas mini-games</p>
+          </div>
+          <div class="flex flex-wrap gap-2" id="arcade-game-selector">
+            <button onclick="selectArcadeGame('racer')" data-game="racer" class="arcade-tab px-4 py-2 rounded-xl bg-cyanElectric text-obsidian font-display font-bold text-xs">1. Cyber Road Racer</button>
+            <button onclick="selectArcadeGame('wiper')" data-game="wiper" class="arcade-tab px-4 py-2 rounded-xl bg-white/5 text-gray-300 hover:bg-white/10 font-display font-bold text-xs">2. Bug Windshield Wiper</button>
+            <button onclick="selectArcadeGame('scanner')" data-game="scanner" class="arcade-tab px-4 py-2 rounded-xl bg-white/5 text-gray-300 hover:bg-white/10 font-display font-bold text-xs">3. Barcode Checkout</button>
+            <button onclick="selectArcadeGame('drone')" data-game="drone" class="arcade-tab px-4 py-2 rounded-xl bg-white/5 text-gray-300 hover:bg-white/10 font-display font-bold text-xs">4. Drone Intercept</button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 id="arcade-title" class="font-display font-bold text-lg text-white">Cyber Road Racer</h3>
+              <p id="arcade-desc" class="text-xs text-gray-400">Type words rapidly to boost turbo speed and overtake rival cyber-racers!</p>
+            </div>
+            <div class="flex items-center gap-4 font-mono">
+              <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs">Score: <span id="arcade-score" class="text-cyanElectric font-bold">0</span></div>
+              <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs">Speed: <span id="arcade-wpm" class="text-emeraldPulse font-bold">0 WPM</span></div>
+              <button id="arcade-start-btn" onclick="startCurrentArcadeGame()" class="px-5 py-2 rounded-xl bg-emeraldPulse text-obsidian font-display font-bold text-xs hover:brightness-110 transition">
+                Start Game
+              </button>
+            </div>
+          </div>
+
+          <div class="relative rounded-2xl overflow-hidden border border-white/15 bg-[#06060a]">
+            <canvas id="arcade-canvas" width="1100" height="400" class="w-full h-[360px] sm:h-[400px] block"></canvas>
+          </div>
+
+          <!-- Dedicated Arcade Input Bar -->
+          <div class="flex items-center gap-3">
+            <div class="text-xs font-mono text-gray-400 shrink-0">TYPE TARGET:</div>
+            <input id="arcade-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+              placeholder="Click 'Start Game' and type matching words here..."
+              class="w-full bg-[#09090d] border border-cyanElectric/40 rounded-xl px-4 py-3 font-mono text-lg text-cyanElectric focus:outline-none focus:ring-2 focus:ring-cyanElectric" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 5: MODERN PRACTICE LAB                               -->
+      <!-- ========================================================= -->
+      <section id="view-lab" class="view-section hidden space-y-6">
+        <div>
+          <h2 class="font-display font-extrabold text-2xl text-white">Modern-Day Practice Lab</h2>
+          <p class="text-sm text-gray-400">Train on real 2026 programming syntax, AI prompt engineering, Nigerian ICT/JAMB admin texts, or custom documents</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <span class="px-2.5 py-1 rounded-lg bg-cyanElectric/15 text-cyanElectric font-mono text-xs">DEV CODE</span>
+              <h3 class="font-display font-bold text-lg text-white mt-3">JavaScript & Python</h3>
+              <p class="text-xs text-gray-400 mt-1">Master brackets <code class="text-cyanElectric">{} [] ()</code>, arrow functions <code class="text-cyanElectric">=></code>, and clean syntax flow.</p>
+            </div>
+            <button onclick="startTypingSession('lab-code')" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-cyanElectric hover:text-obsidian font-display font-bold text-xs transition">Launch Code Lab</button>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 font-mono text-xs">AI WORKFLOWS</span>
+              <h3 class="font-display font-bold text-lg text-white mt-3">AI Prompt Engineering</h3>
+              <p class="text-xs text-gray-400 mt-1">Practice typing structured LLM system prompts, JSON schemas, and agent instructions.</p>
+            </div>
+            <button onclick="startTypingSession('lab-ai')" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-cyanElectric hover:text-obsidian font-display font-bold text-xs transition">Launch Prompt Lab</button>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <span class="px-2.5 py-1 rounded-lg bg-emeraldPulse/15 text-emeraldPulse font-mono text-xs">ICT & ADMIN</span>
+              <h3 class="font-display font-bold text-lg text-white mt-3">Office & JAMB CBT Prep</h3>
+              <p class="text-xs text-gray-400 mt-1">Executive memos, Nigerian civil service correspondence, and ICT center administrative reports.</p>
+            </div>
+            <button onclick="startTypingSession('lab-office')" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-cyanElectric hover:text-obsidian font-display font-bold text-xs transition">Launch Admin Lab</button>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <span class="px-2.5 py-1 rounded-lg bg-amberGold/15 text-amberGold font-mono text-xs">CUSTOM IMPORT</span>
+              <h3 class="font-display font-bold text-lg text-white mt-3">Custom Text / .TXT File</h3>
+              <p class="text-xs text-gray-400 mt-1">Paste any lecture note, article, or upload a <code class="text-amberGold">.txt</code> file to practice immediately.</p>
+            </div>
+            <button onclick="document.getElementById('custom-text-panel').classList.toggle('hidden')" class="w-full py-2.5 rounded-xl bg-amberGold/20 border border-amberGold/40 text-amberGold hover:bg-amberGold hover:text-obsidian font-display font-bold text-xs transition">Open Custom Importer</button>
+          </div>
+        </div>
+
+        <!-- Custom Text Importer Panel -->
+        <div id="custom-text-panel" class="hidden glass-card rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display font-bold text-base text-white">Custom Passage & .TXT Importer</h3>
+            <label class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium cursor-pointer flex items-center gap-2">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-cyanElectric"></i> Upload .TXT File
+              <input type="file" id="txt-file-upload" accept=".txt" class="hidden" />
+            </label>
+          </div>
+          <textarea id="custom-passage-input" rows="4" placeholder="Paste or type your custom practice paragraph here..." class="w-full rounded-2xl bg-[#08080c] border border-white/15 p-4 text-sm font-mono text-gray-200 focus:outline-none focus:border-cyanElectric"></textarea>
+          <div class="flex justify-end">
+            <button onclick="launchCustomPassage()" class="px-5 py-2.5 rounded-xl bg-cyanElectric text-obsidian font-display font-bold text-xs">Start Custom Practice</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 6: SPEED & ENDURANCE TESTS                           -->
+      <!-- ========================================================= -->
+      <section id="view-tests" class="view-section hidden space-y-6">
+        <div>
+          <h2 class="font-display font-extrabold text-2xl text-white">Timed Speed & Endurance Exams</h2>
+          <p class="text-sm text-gray-400">Official timed benchmarks. Score ≥ 35 Net WPM with ≥ 95% accuracy on a 3m or 5m exam to unlock Certification.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="glass-card rounded-3xl p-6 space-y-4 border border-white/10 hover:border-cyanElectric/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-cyanElectric/15 text-cyanElectric">1 MINUTE SPRINT</span>
+              <i data-lucide="zap" class="w-5 h-5 text-cyanElectric"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">60-Second Burst</h3>
+            <p class="text-xs text-gray-400">Measure peak burst speed, reaction latency, and immediate finger agility.</p>
+            <button onclick="startTimedTest(60)" class="w-full py-3 rounded-xl bg-cyanElectric text-obsidian font-display font-bold text-xs hover:brightness-110 transition">Start 1-Minute Test</button>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 space-y-4 border border-emeraldPulse/30 hover:border-emeraldPulse transition">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-emeraldPulse/15 text-emeraldPulse">3 MINUTE STANDARD</span>
+              <i data-lucide="award" class="w-5 h-5 text-emeraldPulse"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Certified Standard Exam</h3>
+            <p class="text-xs text-gray-400">Qualifies for the PrintKay's Tech Official Certificate upon reaching ≥ 95% accuracy.</p>
+            <button onclick="startTimedTest(180)" class="w-full py-3 rounded-xl bg-emeraldPulse text-obsidian font-display font-bold text-xs hover:brightness-110 transition">Start 3-Minute Exam</button>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 space-y-4 border border-amberGold/30 hover:border-amberGold transition">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-amberGold/15 text-amberGold">5 MINUTE ENDURANCE</span>
+              <i data-lucide="shield-check" class="w-5 h-5 text-amberGold"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Executive Endurance</h3>
+            <p class="text-xs text-gray-400">Sustained accuracy and stamina test for professional secretaries and data operators.</p>
+            <button onclick="startTimedTest(300)" class="w-full py-3 rounded-xl bg-amberGold text-obsidian font-display font-bold text-xs hover:brightness-110 transition">Start 5-Minute Exam</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 7: OFFICIAL CERTIFICATE GENERATOR                    -->
+      <!-- ========================================================= -->
+      <section id="view-certificate" class="view-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl text-white">Official Typing Proficiency Certificate</h2>
+            <p class="text-sm text-gray-400">Issued by PrintKay's Tech under PrintKay's Digital Enterprise</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-display font-bold text-xs flex items-center gap-2 border border-white/15">
+              <i data-lucide="printer" class="w-4 h-4"></i> Print / Save PDF
+            </button>
+            <button onclick="downloadCertificatePNG()" class="px-4 py-2.5 rounded-xl bg-amberGold text-obsidian font-display font-bold text-xs flex items-center gap-2 hover:brightness-110">
+              <i data-lucide="download" class="w-4 h-4"></i> Download High-Res PNG
+            </button>
+          </div>
+        </div>
+
+        <!-- Certificate Preview Card -->
+        <div id="certificate-printable" class="rounded-3xl p-8 sm:p-12 bg-gradient-to-br from-[#0c0d12] via-[#11131a] to-[#08090c] border-2 border-amberGold/50 shadow-2xl relative overflow-hidden max-w-4xl mx-auto">
+          <div class="absolute inset-3 rounded-2xl border border-cyanElectric/25 pointer-events-none"></div>
+          <div class="relative z-10 text-center space-y-6">
+            <div class="flex items-center justify-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-cyanElectric/20 border border-cyanElectric flex items-center justify-center">
+                <i data-lucide="keyboard" class="w-5 h-5 text-cyanElectric"></i>
+              </div>
+              <div class="text-left">
+                <div class="font-display font-extrabold text-sm tracking-wider uppercase text-cyanElectric">PrintKay's Tech</div>
+                <div class="text-[11px] text-gray-400">A Division of PrintKay's Digital Enterprise</div>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-xs font-mono uppercase tracking-[0.3em] text-amberGold">Certificate of Proficiency</div>
+              <h3 class="font-display font-extrabold text-3xl sm:text-4xl text-white">Touch-Typing & Digital Fluency</h3>
+            </div>
+
+            <p class="text-sm text-gray-300">This certifies that</p>
+            <div id="cert-candidate-name" class="font-display font-extrabold text-3xl sm:text-4xl text-cyanElectric border-b border-white/20 pb-2 max-w-lg mx-auto">
+              Trainee 01
+            </div>
+
+            <p class="text-sm text-gray-300 max-w-xl mx-auto leading-relaxed">
+              has successfully demonstrated keyboard mastery, ergonomic touch-typing discipline, and speed-accuracy proficiency on the <strong class="text-white">Kay Teaches Typing</strong> assessment platform.
+            </p>
+
+            <!-- Verified Telemetry Boxes -->
+            <div class="grid grid-cols-3 gap-4 max-w-xl mx-auto pt-2">
+              <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+                <div class="text-[10px] font-mono text-gray-400 uppercase">Verified Speed</div>
+                <div id="cert-wpm" class="font-mono font-bold text-2xl text-cyanElectric">0 WPM</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+                <div class="text-[10px] font-mono text-gray-400 uppercase">Accuracy Rate</div>
+                <div id="cert-acc" class="font-mono font-bold text-2xl text-emeraldPulse">100%</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+                <div class="text-[10px] font-mono text-gray-400 uppercase">Skill Tier</div>
+                <div id="cert-tier" class="font-mono font-bold text-xl text-amberGold">Novice</div>
+              </div>
+            </div>
+
+            <!-- Signature & Verification ID -->
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-gray-400 border-t border-white/10">
+              <div class="text-left">
+                <div class="font-mono text-gray-300">Verification ID: <span id="cert-id" class="text-cyanElectric font-bold">PKT-KTT-2026-8492</span></div>
+                <div id="cert-date" class="mt-0.5">Issued: November 27, 2026</div>
+              </div>
+              <div class="text-right">
+                <div class="font-display font-bold text-sm text-white italic">Kay • Lead AI Instructor</div>
+                <div class="text-[11px] text-amberGold">PrintKay's Tech • PrintKay's Digital Enterprise</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ENTERPRISE FOOTER -->
+      <footer class="pt-6 pb-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+        <div>Kay Teaches Typing • Built by <span class="text-gray-300 font-medium">PrintKay's Tech</span> under <span class="text-gray-300 font-medium">PrintKay's Digital Enterprise</span></div>
+        <div class="font-mono">Shortcuts: <span class="text-gray-300">ESC</span> Restart • <span class="text-gray-300">F / J</span> Home Anchors</div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- SESSION COMPLETION RESULTS MODAL -->
+  <div id="results-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-cyanElectric/40 space-y-6 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emeraldPulse/20 border border-emeraldPulse/40 flex items-center justify-center">
+            <i data-lucide="trophy" class="w-5 h-5 text-emeraldPulse"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-extrabold text-xl text-white">Session Complete!</h3>
+            <p id="res-subtitle" class="text-xs text-gray-400">Telemetry synced to profile</p>
+          </div>
+        </div>
+        <span id="res-stars" class="font-mono text-xl text-amberGold">★★★</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+          <div class="text-[10px] font-mono text-gray-400">NET WPM</div>
+          <div id="res-net-wpm" class="font-mono font-bold text-2xl text-cyanElectric">0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+          <div class="text-[10px] font-mono text-gray-400">GROSS WPM</div>
+          <div id="res-gross-wpm" class="font-mono font-bold text-2xl text-white">0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+          <div class="text-[10px] font-mono text-gray-400">ACCURACY</div>
+          <div id="res-acc" class="font-mono font-bold text-2xl text-emeraldPulse">100%</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+          <div class="text-[10px] font-mono text-gray-400">AVG LATENCY</div>
+          <div id="res-latency" class="font-mono font-bold text-2xl text-amberGold">0ms</div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-cyanElectric/10 border border-cyanElectric/25 text-xs text-gray-200 leading-relaxed">
+        <strong class="text-cyanElectric font-display">Kay's Feedback:</strong> <span id="res-coach-note">Great rhythm!</span>
+      </div>
+
+      <div class="flex flex-wrap gap-3 justify-end">
+        <button onclick="closeResultsModal(); restartCurrentSession();" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-display font-bold text-xs">Retry Drill</button>
+        <button onclick="closeResultsModal(); startTypingSession('adaptive');" class="px-4 py-2.5 rounded-xl bg-emeraldPulse/20 border border-emeraldPulse/40 text-emeraldPulse font-display font-bold text-xs">Practice Weak Keys</button>
+        <button onclick="closeResultsModal(); closeTypingStage();" class="px-5 py-2.5 rounded-xl bg-cyanElectric text-obsidian font-display font-bold text-xs">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTI-USER PROFILE & JSON BACKUP MODAL (Cyber Café Ready) -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 border border-white/15 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-extrabold text-lg text-white">Student Profiles & Backup</h3>
+          <p class="text-xs text-gray-400">Multi-trainee switcher for ICT labs & cyber cafés</p>
+        </div>
+        <button onclick="document.getElementById('profile-modal').classList.add('hidden')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Existing Profiles List -->
+      <div id="profiles-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+
+      <!-- Create New Trainee -->
+      <div class="flex gap-2 pt-2 border-t border-white/10">
+        <input id="new-profile-name" type="text" placeholder="Enter new student name..." class="flex-1 rounded-xl bg-white/5 border border-white/15 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyanElectric" />
+        <button onclick="createNewProfile()" class="px-4 py-2 rounded-xl bg-cyanElectric text-obsidian font-display font-bold text-xs">Add Student</button>
+      </div>
+
+      <!-- Export / Import JSON -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10">
+        <button onclick="exportProfileJSON()" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-gray-200 flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-cyanElectric"></i> Export Profile (.json)
+        </button>
+        <label class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-gray-200 flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-emeraldPulse"></i> Import Profile (.json)
+          <input type="file" id="import-profile-input" accept=".json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION JAVASCRIPT ENGINE                             -->
+  <!-- ========================================================= -->
+  <script>
+    /*************************************************************************
+     * 1. WEB AUDIO API MECHANICAL SWITCH SYNTHESIZER (ZERO EXTERNAL ASSETS)
+     *************************************************************************/
+    const SoundEngine = {
+      ctx: null,
+      profile: 'thocky',
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      playKey(isError = false) {
+        if (this.profile === 'muted') return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        if (isError) {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(135, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.095);
+          return;
+        }
+
+        if (this.profile === 'thocky') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240 + Math.random() * 35, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.045);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        } else if (this.profile === 'clicky') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(1250 + Math.random() * 180, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.028);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+        } else if (this.profile === 'typewriter') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(780, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.04);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        }
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      },
+      playSuccessChime() {
+        if (this.profile === 'muted') return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.07;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        });
+      }
+    };
+
+    /*************************************************************************
+     * 2. CURRICULUM & MODERN PRACTICE CONTENT REPOSITORY
+     *************************************************************************/
+    const CURRICULUM_LESSONS = [
+      // Tier 1: Home Row Foundations
+      { id: 't1-1', tier: 1, title: 'Home Row Anchors: F & J', desc: 'Build tactile index finger anchoring on F and J.', text: 'fff jjj fjf jfj ff jj fj jf fff jjj fjf jfj ff jj fj jf' },
+      { id: 't1-2', tier: 1, title: 'Left & Right Home Row', desc: 'Introduce ASDF and JKL; rhythm patterns.', text: 'asdf jkl; asdf jkl; fdsa ;lkj fdsa ;lkj sad lad fad dad ask all fall' },
+      { id: 't1-3', tier: 1, title: 'Home Row Reach: G & H', desc: 'Index finger inner reach to G and H without shifting wrists.', text: 'fgf jhj gfg hjh glad hall half dash lash flash shall glass flag' },
+      { id: 't1-4', tier: 1, title: 'Home Row Words & Flow', desc: 'Fluid home row vocabulary for steady cadence.', text: 'a sad lad had a glass flask; dad asks all lads a half dash' },
+      // Tier 2: Top & Bottom Rows
+      { id: 't2-1', tier: 2, title: 'Top Row Vowels: E & I', desc: 'Middle finger upward reach to E and I.', text: 'ded kik ede iki feed side life file like hide lied desk held' },
+      { id: 't2-2', tier: 2, title: 'Top Row Outer: Q W R T Y U O P', desc: 'Full top row extension and return to home row.', text: 'quite write power tower your trip port quote type query report' },
+      { id: 't2-3', tier: 2, title: 'Bottom Row: Z X C V B N M', desc: 'Downward finger curl for bottom row consonants.', text: 'zest exact civic vivid brave noble modern climb zebra cabinet' },
+      { id: 't2-4', tier: 2, title: 'Full Alphabet Pangram Drill', desc: 'Every letter of the alphabet in smooth cadence.', text: 'the quick brown fox jumps over the lazy dog while packing five dozen liquor jugs' },
+      // Tier 3: Capitalization & Punctuation
+      { id: 't3-1', tier: 3, title: 'Opposite Shift Discipline', desc: 'Use Left Shift for right-hand capitals and Right Shift for left-hand capitals.', text: 'Kay Teaches Typing in Port Harcourt. Nigeria Leads Digital Innovation.' },
+      { id: 't3-2', tier: 3, title: 'Punctuation & Dialogue', desc: 'Commas, apostrophes, quotation marks, and question marks.', text: '"Can you type 65 WPM?" asked Kay. Yes, accuracy always comes before raw speed!' },
+      { id: 't3-3', tier: 3, title: 'Symbols & Email Formatting', desc: 'At-signs, hyphens, underscores, and slashes.', text: 'support@printkaytech.com | user_01@enterprise.ng | https://printkay.digital/portal' },
+      // Tier 4: Number Row & 10-Key Numpad Mode
+      { id: 't4-1', tier: 4, title: 'Number Row Top Reach', desc: 'Top-row digits 1 through 0 with consistent finger alignment.', text: '1029 3847 5656 2026 1960 4096 8080 12345 67890' },
+      { id: 't4-2', tier: 4, title: '10-Key Numpad Data Entry', desc: 'High-speed numeric entry for accounting & cyber café billing.', text: '4500.00 12850.50 980.25 34200.00 150.75 6740.00 89120.00' },
+      { id: 't4-3', tier: 4, title: 'Currency, Dates & Invoices', desc: 'Mixed alphanumeric invoice codes and NGN/USD figures.', text: 'INV-2026-089: NGN 45,500.00 | USD $1,250.00 | Due Date: 27/11/2026' },
+      // Tier 5: High-Speed Bigrams & Nigerian/ICT Pro
+      { id: 't5-1', tier: 5, title: 'High-Frequency English Bigrams', desc: 'Master th, he, in, er, an, re, on, at, tion.', text: 'there their other another nation station information creation generation' },
+      { id: 't5-2', tier: 5, title: 'ICT Academy & Cyber Café Ops', desc: 'Real-world Nigerian ICT training center workflow.', text: 'PrintKay Digital Enterprise equips trainees with verified touch-typing, cloud productivity, and modern software engineering skills.' },
+      { id: 't5-3', tier: 5, title: 'Master Speed Fluency', desc: 'Complex rhythmic prose for 70+ WPM mastery.', text: 'True keyboard mastery happens when conscious thought transfers directly into effortless, rhythmic finger motion without glancing down.' }
+    ];
+
+    const LAB_PASSAGES = {
+      'lab-code': `const calculateNetWPM = (chars, errors, seconds) => {\n  const minutes = Math.max(seconds / 60, 0.01);\n  const gross = (chars / 5) / minutes;\n  return Math.max(0, Math.round(gross - (errors / minutes)));\n};`,
+      'lab-ai': `System Instruction: Act as a Principal Software Architect at PrintKay's Tech. Output valid JSON containing {"status": "ready", "latency_ms": 14, "verified": true}.`,
+      'lab-office': `MEMORANDUM: To all ICT Trainees at PrintKay's Digital Enterprise. All candidates preparing for CBT examinations and administrative placements must complete the 3-minute typing certification with at least 95% accuracy.`,
+      'diagnostic': `In the modern digital workplace, accurate touch-typing saves hours every single week. By keeping your eyes fixed on the screen and letting muscle memory guide all ten fingers across the home row, you eliminate costly errors and boost productivity.`
+    };
+
+    const ARCADE_WORDS = [
+      'cyber', 'printkay', 'speed', 'syntax', 'cloud', 'server', 'binary', 'network',
+      'matrix', 'quantum', 'kernel', 'script', 'python', 'router', 'pixel', 'vector',
+      'deploy', 'studio', 'lagos', 'abuja', 'rivers', 'digital', 'keyboard', 'beacon',
+      'stream', 'packet', 'cipher', 'module', 'buffer', 'system', 'output', 'cursor'
+    ];
+
+    /*************************************************************************
+     * 3. QWERTY KEYBOARD LAYOUT & FINGER ZONE MAPPING
+     *************************************************************************/
+    const KEYBOARD_ROWS = [
+      [
+        { key: '`', shift: '~', finger: 'L-Pinky', zone: 'fz-pinky' },
+        { key: '1', shift: '!', finger: 'L-Pinky', zone: 'fz-pinky' },
+        { key: '2', shift: '@', finger: 'L-Ring', zone: 'fz-ring' },
+        { key: '3', shift: '#', finger: 'L-Middle', zone: 'fz-middle' },
+        { key: '4', shift: '$', finger: 'L-Index', zone: 'fz-index' },
+        { key: '5', shift: '%', finger: 'L-Index', zone: 'fz-index' },
+        { key: '6', shift: '^', finger: 'R-Index', zone: 'fz-index' },
+        { key: '7', shift: '&', finger: 'R-Index', zone: 'fz-index' },
+        { key: '8', shift: '*', finger: 'R-Middle', zone: 'fz-middle' },
+        { key: '9', shift: '(', finger: 'R-Ring', zone: 'fz-ring' },
+        { key: '0', shift: ')', finger: 'R-Pinky', zone: 'fz-pinky' },
+        { key: '-', shift: '_', finger: 'R-Pinky', zone: 'fz-pinky' },
+        { key: '=', shift: '+', finger: 'R-Pinky', zone: 'fz-pinky' },
+        { key: 'Backspace', label: '⌫', width: 'w-16', finger: 'R-Pinky', zone: 'fz-pinky' }
+      ],
+      [
+        { key: 'Tab', label: 'Tab', width: 'w-14', finger: 'L-Pinky', zone: 'fz-pinky' },
+        { key: 'q', finger: 'L-Pinky', zone: 'fz-pinky' },
+        { key: 'w', finger: 'L-Ring', zone: 'fz-ring' },
+        { key: 'e', finger: 'L-Middle', zone: 'fz-middle' },
+        { key: 'r', finger: 'L-Index', zone: 'fz-index' },
+        { key: 't', finger: 'L-Index', zone: 'fz-index' },
+        { key: 'y', finger: 'R-Index', zone: 'fz-index' },
+        { key: 'u', finger: 'R-Index', zone: 'fz-index' },
+        { key: 'i', finger: 'R-Middle', zone: 'fz-middle' },
+        { key: 'o', finger: 'R-Ring', zone: 'fz-ring' },
+        { key: 'p', finger: 'R-Pinky', zone: 'fz-pinky' },
+        { key: '[', shift: '{', finger: 'R-Pinky', zone: 'fz-pinky' },
+        { key: ']', shift: '}', finger: 'R-Pinky', zone: 'fz-pinky' },
+        { key: '\\', shift: '|', width: 'w-12', finger: 'R-Pinky', zone: 'fz-pinky' }
+      ],
+      [
+        { key: 'CapsLock', label: 'Caps', width: 'w-16', finger: 'L-Pinky', zone: 'fz-pinky' },
+        { key: 'a', finger: 'L-Pinky', zone: 'fz-pinky' },
+        { key: 's', finger: 'L-Ring', zone: 'fz-ring' },
+        { key: 'd', finger: 'L-Middle', zone: 'fz-middle' },
+        { key: 'f', bump: true, finger: 'L-Index', zone: 'fz-index' },
+        { key: 'g', finger: 'L-Index', zone: 'fz-index' },
+        { key: 'h', finger: 'R-Index', zone: 'fz-index' },
+        { key: 'j', bump: true, finger: 'R-Index', zone: 'fz-index' },
+        { key: 'k', finger: 'R-Middle', zone: 'fz-middle' },
+        { key: 'l', finger: 'R-Ring', zone: 'fz-ring' },
+        { key: ';', shift: ':', finger: 'R-Pinky', zone: 'fz-pinky' },
+        { key: "'", shift: '"', finger: 'R-Pinky', zone: 'fz-pinky' },
+        { key: 'Enter', label: 'Enter ↵', width: 'w-20', finger: 'R-Pinky', zone: 'fz-pinky' }
+      ],
+      [
+        { key: 'ShiftLeft', label: 'Shift', width: 'w-24', finger: 'L-Pinky', zone: 'fz-pinky' },
+        { key: 'z', finger: 'L-Pinky', zone: 'fz-pinky' },
+        { key: 'x', finger: 'L-Ring', zone: 'fz-ring' },
+        { key: 'c', finger: 'L-Middle', zone: 'fz-middle' },
+        { key: 'v', finger: 'L-Index', zone: 'fz-index' },
+        { key: 'b', finger: 'L-Index', zone: 'fz-index' },
+        { key: 'n', finger: 'R-Index', zone: 'fz-index' },
+        { key: 'm', finger: 'R-Index', zone: 'fz-index' },
+        { key: ',', shift: '<', finger: 'R-Middle', zone: 'fz-middle' },
+        { key: '.', shift: '>', finger: 'R-Ring', zone: 'fz-ring' },
+        { key: '/', shift: '?', finger: 'R-Pinky', zone: 'fz-pinky' },
+        { key: 'ShiftRight', label: 'Shift', width: 'w-24', finger: 'R-Pinky', zone: 'fz-pinky' }
+      ],
+      [
+        { key: ' ', label: 'SPACEBAR', width: 'w-80', finger: 'Thumb', zone: 'fz-thumb' }
+      ]
+    ];
+
+    const CHAR_TO_FINGER = {};
+    KEYBOARD_ROWS.forEach(row => {
+      row.forEach(k => {
+        CHAR_TO_FINGER[k.key.toLowerCase()] = k.finger;
+        if (k.shift) CHAR_TO_FINGER[k.shift] = k.finger;
+      });
+    });
+
+    /*************************************************************************
+     * 4. LOCALSTORAGE MULTI-USER DATA STORE (KTT_Store)
+     *************************************************************************/
+    const STORAGE_KEY = 'KTT_PRINTKAY_DATA_V1';
+
+    function createDefaultUser(name) {
+      return {
+        id: 'usr_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        name: name || 'Trainee 01',
+        xp: 120,
+        streak: 1,
+        lastActiveDate: new Date().toDateString(),
+        completedLessons: {}, // { lessonId: stars }
+        keyMetrics: {}, // { char: { hits, misses, totalMs } }
+        sessionHistory: [
+          { date: 'Session 1', wpm: 24, acc: 93 },
+          { date: 'Session 2', wpm: 29, acc: 95 },
+          { date: 'Session 3', wpm: 34, acc: 96 }
+        ],
+        certId: 'PKT-KTT-2026-' + Math.floor(1000 + Math.random() * 9000),
+        showHands: true,
+        soundProfile: 'thocky'
+      };
+    }
+
+    let AppState = {
+      activeUserId: null,
+      users: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          AppState = JSON.parse(raw);
+        }
+      } catch (e) {
+        console.error('State load fallback:', e);
+      }
+      if (!AppState.users || AppState.users.length === 0) {
+        const def = createDefaultUser('Trainee 01');
+        AppState.users = [def];
+        AppState.activeUserId = def.id;
+        saveState();
+      }
+      if (!AppState.activeUserId || !AppState.users.find(u => u.id === AppState.activeUserId)) {
+        AppState.activeUserId = AppState.users[0].id;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(AppState));
+      } catch (e) {
+        console.error('State save error:', e);
+      }
+    }
+
+    function getActiveUser() {
+      return AppState.users.find(u => u.id === AppState.activeUserId) || AppState.users[0];
+    }
+
+    /*************************************************************************
+     * 5. TYPING ENGINE STATE & CORE TELEMETRY
+     *************************************************************************/
+    const TypingEngine = {
+      active: false,
+      mode: 'curriculum',
+      lessonId: null,
+      title: '',
+      targetText: '',
+      charStates: [], // 'untyped' | 'correct' | 'incorrect' | 'corrected'
+      cursor: 0,
+      startTime: null,
+      lastKeyTime: null,
+      timerInterval: null,
+      timeLimitSec: 0, // 0 = untimed completion, >0 = countdown
+      elapsedSec: 0,
+      totalKeystrokes: 0,
+      uncorrectedErrors: 0,
+      totalErrors: 0,
+      latencies: []
+    };
+
+    function startTypingSession(mode, payload = null) {
+      TypingEngine.mode = mode;
+      TypingEngine.lessonId = null;
+      TypingEngine.timeLimitSec = 0;
+
+      if (mode === 'curriculum' && payload) {
+        TypingEngine.lessonId = payload.id;
+        TypingEngine.title = payload.title;
+        TypingEngine.targetText = payload.text;
+        document.getElementById('stage-badge').textContent = `TIER ${payload.tier}`;
+      } else if (mode === 'diagnostic') {
+        TypingEngine.title = '60-Second Placement Diagnostic';
+        TypingEngine.targetText = LAB_PASSAGES.diagnostic + ' ' + CURRICULUM_LESSONS[7].text;
+        TypingEngine.timeLimitSec = 60;
+        document.getElementById('stage-badge').textContent = 'DIAGNOSTIC';
+      } else if (mode === 'adaptive') {
+        TypingEngine.title = "Kay's Adaptive Weak-Key Drill";
+        TypingEngine.targetText = generateAdaptiveDrillText();
+        document.getElementById('stage-badge').textContent = 'AI ADAPTIVE';
+      } else if (mode.startsWith('lab-')) {
+        TypingEngine.title = mode === 'lab-code' ? 'Developer Code Lab (JS)' : mode === 'lab-ai' ? 'AI Prompt Engineering Lab' : 'ICT & Admin Correspondence';
+        TypingEngine.targetText = LAB_PASSAGES[mode];
+        document.getElementById('stage-badge').textContent = 'PRACTICE LAB';
+      } else if (mode === 'custom' && payload) {
+        TypingEngine.title = 'Custom Imported Passage';
+        TypingEngine.targetText = payload.trim().replace(/\s+/g, ' ');
+        document.getElementById('stage-badge').textContent = 'CUSTOM TEXT';
+      } else if (mode === 'timed' && payload) {
+        TypingEngine.title = `${payload / 60}-Minute Certified Speed Exam`;
+        TypingEngine.timeLimitSec = payload;
+        TypingEngine.targetText = [
+          LAB_PASSAGES.diagnostic,
+          CURRICULUM_LESSONS[15].text,
+          CURRICULUM_LESSONS[16].text,
+          LAB_PASSAGES['lab-office']
+        ].join(' ');
+        document.getElementById('stage-badge').textContent = 'OFFICIAL EXAM';
+      }
+
+      setupTypingStage();
+    }
+
+    function startTimedTest(seconds) {
+      startTypingSession('timed', seconds);
+    }
+
+    function launchCustomPassage() {
+      const txt = document.getElementById('custom-passage-input').value.trim();
+      if (txt.length < 10) {
+        document.getElementById('custom-passage-input').classList.add('shake-anim');
+        setTimeout(() => document.getElementById('custom-passage-input').classList.remove('shake-anim'), 300);
+        return;
+      }
+      startTypingSession('custom', txt);
+    }
+
+    function setupTypingStage() {
+      clearInterval(TypingEngine.timerInterval);
+      TypingEngine.active = true;
+      TypingEngine.cursor = 0;
+      TypingEngine.startTime = null;
+      TypingEngine.lastKeyTime = null;
+      TypingEngine.elapsedSec = 0;
+      TypingEngine.totalKeystrokes = 0;
+      TypingEngine.uncorrectedErrors = 0;
+      TypingEngine.totalErrors = 0;
+      TypingEngine.latencies = [];
+      TypingEngine.charStates = new Array(TypingEngine.targetText.length).fill('untyped');
+
+      document.getElementById('stage-title').textContent = TypingEngine.title;
+      document.getElementById('live-wpm').textContent = '0';
+      document.getElementById('live-acc').textContent = '100%';
+      document.getElementById('live-consistency').textContent = '100%';
+      document.getElementById('stage-progress-bar').style.width = '0%';
+      document.getElementById('live-timer').textContent = TypingEngine.timeLimitSec > 0 ? formatTime(TypingEngine.timeLimitSec) : '00:00';
+
+      const stage = document.getElementById('active-typing-stage');
+      stage.classList.remove('hidden');
+      stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      renderTypingText();
+      highlightTargetKey();
+
+      const wrapper = document.getElementById('typing-box-wrapper');
+      document.getElementById('focus-overlay').classList.add('hidden');
+      setTimeout(() => wrapper.focus(), 50);
+    }
+
+    function restartCurrentSession() {
+      if (!TypingEngine.active && !TypingEngine.targetText) return;
+      setupTypingStage();
+    }
+
+    function closeTypingStage() {
+      clearInterval(TypingEngine.timerInterval);
+      TypingEngine.active = false;
+      document.getElementById('active-typing-stage').classList.add('hidden');
+    }
+
+    function renderTypingText() {
+      const container = document.getElementById('typing-text-display');
+      const chars = TypingEngine.targetText.split('');
+      let html = '';
+
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        const state = TypingEngine.charStates[i];
+        const isCurrent = i === TypingEngine.cursor;
+        let cls = 'char-untyped';
+        if (state === 'correct') cls = 'char-correct';
+        else if (state === 'incorrect') cls = 'char-incorrect';
+        else if (state === 'corrected') cls = 'char-corrected';
+
+        if (isCurrent) cls += ' caret-active';
+
+        if (ch === '\n') {
+          html += `<span class="${cls}">↵</span><br/>`;
+        } else if (ch === ' ') {
+          html += `<span class="${cls}">&nbsp;</span>`;
+        } else {
+          const safe = ch.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          html += `<span class="${cls}">${safe}</span>`;
+        }
+      }
+      container.innerHTML = html;
+
+      // Auto-scroll active caret into view
+      const activeEl = container.querySelector('.caret-active');
+      if (activeEl) {
+        activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }
+
+    function handleTypingKeydown(e) {
+      if (!TypingEngine.active) return;
+
+      // ESC restarts active session
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        restartCurrentSession();
+        return;
+      }
+
+      // Prevent Spacebar or Tab from scrolling or losing focus
+      if (e.key === ' ' || e.key === 'Tab') {
+        e.preventDefault();
+      }
+
+      // Ignore modifier-only keys
+      if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        return;
+      }
+
+      const now = performance.now();
+      if (!TypingEngine.startTime) {
+        TypingEngine.startTime = now;
+        TypingEngine.lastKeyTime = now;
+        startSessionTimer();
+      }
+
+      const user = getActiveUser();
+
+      // Handle Backspace
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        if (TypingEngine.cursor > 0) {
+          TypingEngine.cursor--;
+          if (TypingEngine.charStates[TypingEngine.cursor] === 'incorrect') {
+            TypingEngine.uncorrectedErrors = Math.max(0, TypingEngine.uncorrectedErrors - 1);
+            TypingEngine.charStates[TypingEngine.cursor] = 'untyped';
+          } else {
+            TypingEngine.charStates[TypingEngine.cursor] = 'untyped';
+          }
+          SoundEngine.playKey(false);
+          renderTypingText();
+          highlightTargetKey();
+          updateLiveTelemetry();
+        }
+        return;
+      }
+
+      // Map Enter to newline if expected, otherwise ignore
+      const expectedChar = TypingEngine.targetText[TypingEngine.cursor];
+      let typedChar = e.key === 'Enter' ? '\n' : e.key === 'Tab' ? ' ' : e.key;
+      if (typedChar.length !== 1) return;
+
+      const deltaMs = Math.min(2000, Math.round(now - TypingEngine.lastKeyTime));
+      TypingEngine.lastKeyTime = now;
+      TypingEngine.latencies.push(deltaMs);
+      TypingEngine.totalKeystrokes++;
+
+      const metricKey = expectedChar.toLowerCase();
+      if (!user.keyMetrics[metricKey]) {
+        user.keyMetrics[metricKey] = { hits: 0, misses: 0, totalMs: 0 };
+      }
+
+      const isMatch = typedChar === expectedChar;
+      flashVirtualKey(typedChar, !isMatch);
+
+      if (isMatch) {
+        TypingEngine.charStates[TypingEngine.cursor] = 'correct';
+        user.keyMetrics[metricKey].hits++;
+        user.keyMetrics[metricKey].totalMs += deltaMs;
+        SoundEngine.playKey(false);
+      } else {
+        TypingEngine.charStates[TypingEngine.cursor] = 'incorrect';
+        TypingEngine.totalErrors++;
+        TypingEngine.uncorrectedErrors++;
+        user.keyMetrics[metricKey].misses++;
+        SoundEngine.playKey(true);
+
+        const box = document.getElementById('typing-box-wrapper');
+        box.classList.remove('shake-anim');
+        void box.offsetWidth;
+        box.classList.add('shake-anim');
+      }
+
+      TypingEngine.cursor++;
+      const pct = Math.min(100, Math.round((TypingEngine.cursor / TypingEngine.targetText.length) * 100));
+      document.getElementById('stage-progress-bar').style.width = pct + '%';
+
+      renderTypingText();
+      highlightTargetKey();
+      updateLiveTelemetry();
+
+      if (TypingEngine.cursor >= TypingEngine.targetText.length) {
+        completeTypingSession();
+      }
+    }
+
+    function startSessionTimer() {
+      clearInterval(TypingEngine.timerInterval);
+      TypingEngine.timerInterval = setInterval(() => {
+        if (!TypingEngine.active || !TypingEngine.startTime) return;
+        TypingEngine.elapsedSec = (performance.now() - TypingEngine.startTime) / 1000;
+
+        if (TypingEngine.timeLimitSec > 0) {
+          const remaining = Math.max(0, Math.ceil(TypingEngine.timeLimitSec - TypingEngine.elapsedSec));
+          document.getElementById('live-timer').textContent = formatTime(remaining);
+          if (remaining <= 0) {
+            completeTypingSession();
+          }
+        } else {
+          document.getElementById('live-timer').textContent = formatTime(Math.floor(TypingEngine.elapsedSec));
+        }
+        updateLiveTelemetry();
+      }, 250);
+    }
+
+    function updateLiveTelemetry() {
+      const minutes = Math.max((TypingEngine.elapsedSec || 0.5) / 60, 0.01);
+      const grossWPM = Math.round((TypingEngine.cursor / 5) / minutes);
+      const netWPM = Math.max(0, Math.round(grossWPM - (TypingEngine.uncorrectedErrors / minutes)));
+      const acc = TypingEngine.totalKeystrokes > 0
+        ? Math.max(0, Math.round(((TypingEngine.totalKeystrokes - TypingEngine.totalErrors) / TypingEngine.totalKeystrokes) * 100))
+        : 100;
+
+      // Consistency based on standard deviation of keystroke intervals
+      let consistency = 100;
+      if (TypingEngine.latencies.length > 3) {
+        const mean = TypingEngine.latencies.reduce((a, b) => a + b, 0) / TypingEngine.latencies.length;
+        const variance = TypingEngine.latencies.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / TypingEngine.latencies.length;
+        const stdDev = Math.sqrt(variance);
+        consistency = Math.max(0, Math.min(100, Math.round(100 - (stdDev / Math.max(mean, 1)) * 45)));
+      }
+
+      document.getElementById('live-wpm').textContent = netWPM;
+      document.getElementById('live-acc').textContent = acc + '%';
+      document.getElementById('live-consistency').textContent = consistency + '%';
+
+      return { grossWPM, netWPM, acc, consistency };
+    }
+
+    function completeTypingSession() {
+      clearInterval(TypingEngine.timerInterval);
+      TypingEngine.active = false;
+      SoundEngine.playSuccessChime();
+
+      const { grossWPM, netWPM, acc } = updateLiveTelemetry();
+      const avgLatency = TypingEngine.latencies.length > 0
+        ? Math.round(TypingEngine.latencies.reduce((a, b) => a + b, 0) / TypingEngine.latencies.length)
+        : 120;
+
+      const user = getActiveUser();
+      const earnedXP = Math.max(25, netWPM * 2 + (acc >= 95 ? 50 : 10));
+      user.xp += earnedXP;
+
+      // Star rating calculation
+      let stars = 1;
+      if (acc >= 96 && netWPM >= 30) stars = 3;
+      else if (acc >= 90 && netWPM >= 18) stars = 2;
+
+      if (TypingEngine.lessonId) {
+        const prev = user.completedLessons[TypingEngine.lessonId] || 0;
+        user.completedLessons[TypingEngine.lessonId] = Math.max(prev, stars);
+      }
+
+      user.sessionHistory.push({
+        date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        wpm: netWPM,
+        acc: acc
+      });
+      if (user.sessionHistory.length > 15) user.sessionHistory.shift();
+
+      saveState();
+      refreshAllUI();
+
+      // Populate Results Modal
+      document.getElementById('res-subtitle').textContent = `${TypingEngine.title} • +${earnedXP} XP Earned`;
+      document.getElementById('res-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('res-net-wpm').textContent = netWPM;
+      document.getElementById('res-gross-wpm').textContent = grossWPM;
+      document.getElementById('res-acc').textContent = acc + '%';
+      document.getElementById('res-latency').textContent = avgLatency + 'ms';
+      document.getElementById('res-coach-note').textContent = generateCoachFeedback(netWPM, acc, avgLatency);
+
+      document.getElementById('results-modal').classList.remove('hidden');
+    }
+
+    function closeResultsModal() {
+      document.getElementById('results-modal').classList.add('hidden');
+    }
+
+    function formatTime(totalSec) {
+      const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
+      const s = (totalSec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    /*************************************************************************
+     * 6. VIRTUAL KEYBOARD, HAND GUIDES & HEATMAP RENDERING
+     *************************************************************************/
+    function buildVirtualKeyboard() {
+      const vk = document.getElementById('virtual-keyboard');
+      vk.innerHTML = '';
+
+      KEYBOARD_ROWS.forEach(row => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'flex justify-center gap-1 sm:gap-1.5';
+        row.forEach(k => {
+          const btn = document.createElement('div');
+          const widthCls = k.width || 'w-8 sm:w-11';
+          btn.dataset.vkey = k.key.toLowerCase();
+          if (k.shift) btn.dataset.vshift = k.shift;
+          btn.className = `v-key ${widthCls} h-9 sm:h-11 rounded-lg bg-white/[0.05] border border-white/15 flex flex-col items-center justify-center font-mono text-xs sm:text-sm text-gray-200 relative ${k.zone || ''}`;
+
+          if (k.shift) {
+            btn.innerHTML = `<span class="text-[9px] text-gray-500 leading-none">${k.shift}</span><span class="leading-tight">${k.key.toUpperCase()}</span>`;
+          } else {
+            btn.innerHTML = `<span>${k.label || k.key.toUpperCase()}</span>`;
+          }
+
+          if (k.bump) {
+            btn.innerHTML += `<span class="w-2.5 h-0.5 bg-cyanElectric rounded-full mt-0.5"></span>`;
+          }
+          rowDiv.appendChild(btn);
+        });
+        vk.appendChild(rowDiv);
+      });
+    }
+
+    function highlightTargetKey() {
+      document.querySelectorAll('.v-key').forEach(el => el.classList.remove('v-key-target'));
+      document.querySelectorAll('.hand-finger').forEach(el => {
+        el.classList.remove('scale-125', 'ring-2', 'ring-cyanElectric', 'bg-cyanElectric');
+      });
+
+      const nextChar = TypingEngine.targetText[TypingEngine.cursor];
+      if (!nextChar) return;
+
+      const lower = nextChar === '\n' ? 'enter' : nextChar.toLowerCase();
+      const targetEl = Array.from(document.querySelectorAll('.v-key')).find(
+        el => el.dataset.vkey === lower || el.dataset.vshift === nextChar
+      );
+      if (targetEl) targetEl.classList.add('v-key-target');
+
+      const finger = CHAR_TO_FINGER[lower] || 'R-Index';
+      document.getElementById('vk-next-char').textContent = nextChar === ' ' ? 'SPACE' : nextChar === '\n' ? 'ENTER' : nextChar;
+      document.getElementById('vk-finger-label').textContent = finger.replace('L-', 'Left ').replace('R-', 'Right ') + ' Finger';
+
+      document.querySelectorAll(`.hand-finger[data-finger="${finger}"]`).forEach(el => {
+        el.classList.add('scale-125', 'ring-2', 'ring-cyanElectric', 'bg-cyanElectric');
+      });
+    }
+
+    function flashVirtualKey(char, isError) {
+      const lower = char === '\n' ? 'enter' : char.toLowerCase();
+      const el = Array.from(document.querySelectorAll('.v-key')).find(
+        k => k.dataset.vkey === lower || k.dataset.vshift === char
+      );
+      if (!el) return;
+      el.classList.add('v-key-pressed');
+      if (isError) el.classList.add('v-key-error');
+      setTimeout(() => {
+        el.classList.remove('v-key-pressed', 'v-key-error');
+      }, 130);
+    }
+
+    function renderHeatmapKeyboard() {
+      const container = document.getElementById('heatmap-keyboard-container');
+      const user = getActiveUser();
+      container.innerHTML = '';
+
+      KEYBOARD_ROWS.slice(0, 4).forEach(row => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'flex justify-center gap-1';
+        row.forEach(k => {
+          if (k.key.length > 1) return;
+          const m = user.keyMetrics[k.key.toLowerCase()];
+          let bgCls = 'bg-white/[0.04] border-white/10 text-gray-400';
+          let avgMs = 0;
+          let errRate = 0;
+
+          if (m && (m.hits + m.misses) > 0) {
+            const total = m.hits + m.misses;
+            errRate = Math.round((m.misses / total) * 100);
+            avgMs = m.hits > 0 ? Math.round(m.totalMs / m.hits) : 250;
+
+            if (errRate >= 15 || avgMs > 230) {
+              bgCls = 'bg-crimsonNeon/35 border-crimsonNeon text-white';
+            } else if (errRate >= 6 || avgMs > 150) {
+              bgCls = 'bg-amberGold/30 border-amberGold text-white';
+            } else {
+              bgCls = 'bg-cyanElectric/25 border-cyanElectric/60 text-cyanElectric';
+            }
+          }
+
+          const keyBox = document.createElement('div');
+          keyBox.className = `w-8 sm:w-10 h-9 rounded-lg border flex items-center justify-center font-mono text-xs font-bold cursor-pointer transition hover:scale-110 ${bgCls}`;
+          keyBox.textContent = k.key.toUpperCase();
+          keyBox.addEventListener('mouseenter', () => {
+            const tip = document.getElementById('heatmap-tooltip');
+            if (!m || (m.hits + m.misses) === 0) {
+              tip.textContent = `Key [${k.key.toUpperCase()}]: No data yet`;
+            } else {
+              tip.textContent = `Key [${k.key.toUpperCase()}] • Avg Latency: ${avgMs}ms • Error Rate: ${errRate}% (${m.hits} hits)`;
+            }
+          });
+          rowDiv.appendChild(keyBox);
+        });
+        container.appendChild(rowDiv);
+      });
+    }
+
+    /*************************************************************************
+     * 7. KAY'S AI COACH & ADAPTIVE WEAK-KEY DRILL GENERATOR
+     *************************************************************************/
+    function getWeakestKeys(limit = 5) {
+      const user = getActiveUser();
+      const entries = Object.entries(user.keyMetrics)
+        .filter(([ch]) => /^[a-z0-9;,.]$/.test(ch))
+        .map(([ch, m]) => {
+          const total = m.hits + m.misses;
+          const errRate = total > 0 ? m.misses / total : 0;
+          const avgMs = m.hits > 0 ? m.totalMs / m.hits : 200;
+          const score = errRate * 500 + avgMs;
+          return { ch, errRate: Math.round(errRate * 100), avgMs: Math.round(avgMs), score };
+        })
+        .sort((a, b) => b.score - a.score);
+
+      return entries.slice(0, limit);
+    }
+
+    function generateAdaptiveDrillText() {
+      const weak = getWeakestKeys(4);
+      const chars = weak.length > 0 ? weak.map(w => w.ch) : ['f', 'j', 'd', 'k', 's', 'l'];
+      const words = [];
+      for (let i = 0; i < 18; i++) {
+        const c1 = chars[i % chars.length];
+        const c2 = chars[(i + 1) % chars.length];
+        words.push(`${c1}${c2}${c1}`, `${c2}${c1}${c2}${c1}`);
+      }
+      return words.join(' ');
+    }
+
+    function generateCoachFeedback(wpm, acc, latency) {
+      const weak = getWeakestKeys(2);
+      const weakStr = weak.length > 0 ? `Focus on [${weak.map(w => w.ch.toUpperCase()).join(', ')}] which showed higher latency.` : 'Keep building consistent rhythm across all rows.';
+      if (acc < 92) return `Slow down slightly to prioritize accuracy (${acc}%). Muscle memory locks in clean keystrokes first. ${weakStr}`;
+      if (wpm >= 60) return `Executive mastery! ${wpm} Net WPM at ${acc}% accuracy (${latency}ms/key). You are ready for the Official Certification Exam. ${weakStr}`;
+      return `Solid progress at ${wpm} Net WPM with ${acc}% accuracy. ${weakStr}`;
+    }
+
+    function renderCoachView() {
+      const weak = getWeakestKeys(3);
+      const container = document.getElementById('weak-keys-cards');
+      if (weak.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-3 glass-card rounded-2xl p-5 text-center text-sm text-gray-400">
+            Complete a Diagnostic Test or Curriculum Lesson so Kay can profile your finger latency and weak keys.
+          </div>`;
+        return;
+      }
+      container.innerHTML = weak.map(w => `
+        <div class="glass-card rounded-2xl p-5 border border-crimsonNeon/30">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono text-gray-400">BOTTLENECK KEY</span>
+            <span class="px-3 py-1 rounded-lg bg-crimsonNeon/20 text-crimsonNeon font-mono font-bold text-lg">${w.ch.toUpperCase()}</span>
+          </div>
+          <div class="mt-3 flex justify-between text-xs font-mono">
+            <span class="text-gray-300">Latency: <strong class="text-amberGold">${w.avgMs}ms</strong></span>
+            <span class="text-gray-300">Error Rate: <strong class="text-crimsonNeon">${w.errRate}%</strong></span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /*************************************************************************
+     * 8. CURRICULUM RENDERER
+     *************************************************************************/
+    let currentTierFilter = 'all';
+
+    function renderCurriculum() {
+      const grid = document.getElementById('curriculum-grid');
+      const user = getActiveUser();
+      const filtered = currentTierFilter === 'all'
+        ? CURRICULUM_LESSONS
+        : CURRICULUM_LESSONS.filter(l => String(l.tier) === currentTierFilter);
+
+      grid.innerHTML = filtered.map((lesson, idx) => {
+        const stars = user.completedLessons[lesson.id] || 0;
+        const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+        return `
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 border ${stars > 0 ? 'border-emeraldPulse/30' : 'border-white/10'} hover:border-cyanElectric/50 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-white/10 font-mono text-[11px] text-cyanElectric">TIER ${lesson.tier} • #${idx + 1}</span>
+                <span class="font-mono text-sm ${stars > 0 ? 'text-amberGold' : 'text-gray-600'}">${starStr}</span>
+              </div>
+              <h4 class="font-display font-bold text-base text-white">${lesson.title}</h4>
+              <p class="text-xs text-gray-400 mt-1">${lesson.desc}</p>
+            </div>
+            <button onclick='startTypingSession("curriculum", ${JSON.stringify(lesson)})' class="w-full py-2.5 rounded-xl ${stars > 0 ? 'bg-emeraldPulse/20 text-emeraldPulse border border-emeraldPulse/40' : 'bg-cyanElectric text-obsidian'} font-display font-bold text-xs hover:brightness-110 transition">
+              ${stars > 0 ? 'Practice Again' : 'Start Lesson'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.tier-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tier-tab').forEach(b => {
+          b.classList.remove('bg-cyanElectric', 'text-obsidian');
+          b.classList.add('text-gray-400');
+        });
+        btn.classList.add('bg-cyanElectric', 'text-obsidian');
+        btn.classList.remove('text-gray-400');
+        currentTierFilter = btn.dataset.tier;
+        renderCurriculum();
+      });
+    });
+
+    /*************************************************************************
+     * 9. 4 INTERACTIVE HTML5 CANVAS ARCADE GAMES (MAVIS BEACON TRIBUTE)
+     *************************************************************************/
+    const Arcade = {
+      game: 'racer',
+      running: false,
+      score: 0,
+      wordsTyped: 0,
+      startTime: 0,
+      animId: null,
+      items: [],
+      playerX: 120,
+      rivalX: 120,
+      roadOffset: 0,
+      visibility: 100
+    };
+
+    const ARCADE_META = {
+      racer: { title: 'Cyber Road Racer', desc: 'Type words cleanly to fire nitro thrusters and outrun the rival racer!' },
+      wiper: { title: 'Windshield Bug Splatter', desc: 'Type words splashed across your windshield to trigger cyber-wipers before visibility hits 0%!' },
+      scanner: { title: 'Barcode Checkout Scanner', desc: 'Type product labels rolling down the conveyor belt before they fall off the counter!' },
+      drone: { title: 'Cyber-Defense Drone Intercept', desc: 'Type incoming drone target words to lock lasers and neutralize threats before perimeter breach!' }
+    };
+
+    function selectArcadeGame(gameKey) {
+      Arcade.game = gameKey;
+      Arcade.running = false;
+      cancelAnimationFrame(Arcade.animId);
+
+      document.querySelectorAll('.arcade-tab').forEach(btn => {
+        if (btn.dataset.game === gameKey) {
+          btn.classList.add('bg-cyanElectric', 'text-obsidian');
+          btn.classList.remove('bg-white/5', 'text-gray-300');
+        } else {
+          btn.classList.remove('bg-cyanElectric', 'text-obsidian');
+          btn.classList.add('bg-white/5', 'text-gray-300');
+        }
+      });
+
+      document.getElementById('arcade-title').textContent = ARCADE_META[gameKey].title;
+      document.getElementById('arcade-desc').textContent = ARCADE_META[gameKey].desc;
+      drawArcadeIdleScreen();
+    }
+
+    function randomArcadeWord() {
+      return ARCADE_WORDS[Math.floor(Math.random() * ARCADE_WORDS.length)];
+    }
+
+    function startCurrentArcadeGame() {
+      Arcade.running = true;
+      Arcade.score = 0;
+      Arcade.wordsTyped = 0;
+      Arcade.startTime = performance.now();
+      Arcade.playerX = 140;
+      Arcade.rivalX = 140;
+      Arcade.visibility = 100;
+      Arcade.items = [];
+
+      for (let i = 0; i < 4; i++) spawnArcadeEntity(i);
+
+      document.getElementById('arcade-score').textContent = '0';
+      document.getElementById('arcade-wpm').textContent = '0 WPM';
+      const inp = document.getElementById('arcade-input');
+      inp.value = '';
+      inp.focus();
+
+      cancelAnimationFrame(Arcade.animId);
+      arcadeLoop();
+    }
+
+    function spawnArcadeEntity(index = 0) {
+      const word = randomArcadeWord();
+      if (Arcade.game === 'racer') {
+        Arcade.items.push({ word });
+      } else if (Arcade.game === 'wiper') {
+        Arcade.items.push({
+          word,
+          x: 160 + Math.random() * 720,
+          y: 70 + Math.random() * 240,
+          radius: 42
+        });
+      } else if (Arcade.game === 'scanner') {
+        Arcade.items.push({
+          word,
+          x: 1100 + index * 260,
+          y: 230
+        });
+      } else if (Arcade.game === 'drone') {
+        Arcade.items.push({
+          word,
+          x: 120 + Math.random() * 840,
+          y: -30 - index * 90,
+          speed: 0.65 + Math.random() * 0.45
+        });
+      }
+    }
+
+    document.getElementById('arcade-input').addEventListener('input', (e) => {
+      if (!Arcade.running) return;
+      const val = e.target.value.trim().toLowerCase();
+      SoundEngine.playKey(false);
+
+      const matchIdx = Arcade.items.findIndex(item => item.word === val);
+      if (matchIdx !== -1) {
+        SoundEngine.playSuccessChime();
+        Arcade.items.splice(matchIdx, 1);
+        Arcade.score += 100;
+        Arcade.wordsTyped++;
+        e.target.value = '';
+
+        if (Arcade.game === 'racer') {
+          Arcade.playerX = Math.min(920, Arcade.playerX + 75);
+        } else if (Arcade.game === 'wiper') {
+          Arcade.visibility = Math.min(100, Arcade.visibility + 18);
+        }
+
+        spawnArcadeEntity();
+        const mins = Math.max((performance.now() - Arcade.startTime) / 60000, 0.02);
+        const wpm = Math.round(Arcade.wordsTyped / mins);
+        document.getElementById('arcade-score').textContent = Arcade.score;
+        document.getElementById('arcade-wpm').textContent = `${wpm} WPM`;
+      }
+    });
+
+    function drawArcadeIdleScreen() {
+      const canvas = document.getElementById('arcade-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#06060a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.15)';
+      for (let x = 0; x < canvas.width; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      ctx.fillStyle = '#00F0FF';
+      ctx.font = 'bold 26px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ARCADE_META[Arcade.game].title.toUpperCase(), canvas.width / 2, 180);
+      ctx.fillStyle = '#9CA3AF';
+      ctx.font = '15px "JetBrains Mono", monospace';
+      ctx.fillText('Press "Start Game" above to launch the simulation', canvas.width / 2, 220);
+    }
+
+    function arcadeLoop() {
+      if (!Arcade.running) return;
+      const canvas = document.getElementById('arcade-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (Arcade.game === 'racer') {
+        // Highway background
+        ctx.fillStyle = '#090b10';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        Arcade.roadOffset = (Arcade.roadOffset + 8) % 80;
+
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, 120); ctx.lineTo(canvas.width, 120); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 280); ctx.lineTo(canvas.width, 280); ctx.stroke();
+
+        ctx.strokeStyle = '#00F0FF';
+        ctx.setLineDash([40, 40]);
+        ctx.lineDashOffset = -Arcade.roadOffset;
+        ctx.beginPath(); ctx.moveTo(0, 200); ctx.lineTo(canvas.width, 200); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Rival & Player Cars
+        Arcade.rivalX += 0.55;
+        Arcade.playerX = Math.max(80, Arcade.playerX - 0.25);
+        if (Arcade.rivalX > 980) Arcade.rivalX = 120;
+
+        // Rival Car (Crimson)
+        ctx.fillStyle = '#FF2A5F';
+        ctx.fillRect(Arcade.rivalX, 145, 76, 32);
+        ctx.fillStyle = '#fff';
+        ctx.font = '11px JetBrains Mono';
+        ctx.fillText('RIVAL AI', Arcade.rivalX + 38, 138);
+
+        // Player Car (Cyan)
+        ctx.fillStyle = '#00F0FF';
+        ctx.fillRect(Arcade.playerX, 225, 82, 34);
+        ctx.fillStyle = '#10B981';
+        ctx.fillText('YOU (NITRO)', Arcade.playerX + 41, 275);
+
+        // Target Word Banner
+        const activeWord = Arcade.items[0]?.word || 'speed';
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.15)';
+        ctx.fillRect(canvas.width / 2 - 150, 25, 300, 54);
+        ctx.strokeStyle = '#00F0FF';
+        ctx.strokeRect(canvas.width / 2 - 150, 25, 300, 54);
+        ctx.fillStyle = '#00F0FF';
+        ctx.font = 'bold 26px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(activeWord, canvas.width / 2, 60);
+
+      } else if (Arcade.game === 'wiper') {
+        ctx.fillStyle = '#071013';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Draw Bug Splatters with Words
+        Arcade.items.forEach(bug => {
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+          ctx.beginPath();
+          ctx.arc(bug.x, bug.y, bug.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#10B981';
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 18px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(bug.word, bug.x, bug.y + 6);
+        });
+
+        ctx.fillStyle = '#F59E0B';
+        ctx.font = 'bold 14px JetBrains Mono';
+        ctx.textAlign = 'left';
+        ctx.fillText(`WINDSHIELD CLARITY: ${Math.round(Arcade.visibility)}% | BUGS ON GLASS: ${Arcade.items.length}`, 24, 34);
+
+      } else if (Arcade.game === 'scanner') {
+        ctx.fillStyle = '#09090d';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Conveyor Belt
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(0, 270, canvas.width, 40);
+        // Laser Scanner Gate
+        ctx.strokeStyle = '#FF2A5F';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(160, 80); ctx.lineTo(160, 310); ctx.stroke();
+
+        Arcade.items.forEach(box => {
+          box.x -= 1.4;
+          if (box.x < 140) box.x = 1080;
+          ctx.fillStyle = 'rgba(0, 240, 255, 0.14)';
+          ctx.fillRect(box.x - 65, box.y - 25, 130, 55);
+          ctx.strokeStyle = '#00F0FF';
+          ctx.strokeRect(box.x - 65, box.y - 25, 130, 55);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 17px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(box.word, box.x, box.y + 8);
+        });
+
+      } else if (Arcade.game === 'drone') {
+        ctx.fillStyle = '#05070c';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Perimeter line
+        ctx.strokeStyle = '#FF2A5F';
+        ctx.beginPath(); ctx.moveTo(0, 355); ctx.lineTo(canvas.width, 355); ctx.stroke();
+
+        Arcade.items.forEach(drone => {
+          drone.y += drone.speed;
+          if (drone.y > 350) {
+            drone.y = -20;
+            drone.word = randomArcadeWord();
+          }
+          ctx.fillStyle = 'rgba(255, 42, 95, 0.2)';
+          ctx.fillRect(drone.x - 65, drone.y - 20, 130, 38);
+          ctx.strokeStyle = '#FF2A5F';
+          ctx.strokeRect(drone.x - 65, drone.y - 20, 130, 38);
+          ctx.fillStyle = '#00F0FF';
+          ctx.font = 'bold 16px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(drone.word, drone.x, drone.y + 5);
+        });
+      }
+
+      Arcade.animId = requestAnimationFrame(arcadeLoop);
+    }
+
+    /*************************************************************************
+     * 10. TELEMETRY CHART & CERTIFICATE GENERATOR (CANVAS PNG + PRINT)
+     *************************************************************************/
+    function drawTelemetryChart() {
+      const canvas = document.getElementById('telemetry-chart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const history = getActiveUser().sessionHistory;
+      if (!history || history.length === 0) return;
+
+      const pad = 28;
+      const plotW = w - pad * 2;
+      const plotH = h - pad * 2;
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad + (plotH / 4) * i;
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - pad, y); ctx.stroke();
+      }
+
+      const maxWpm = Math.max(80, ...history.map(s => s.wpm));
+      const stepX = history.length > 1 ? plotW / (history.length - 1) : plotW;
+
+      // Draw WPM Line (Cyan)
+      ctx.strokeStyle = '#00F0FF';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      history.forEach((s, idx) => {
+        const x = pad + idx * stepX;
+        const y = pad + plotH - (s.wpm / maxWpm) * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Draw Points
+      history.forEach((s, idx) => {
+        const x = pad + idx * stepX;
+        const y = pad + plotH - (s.wpm / maxWpm) * plotH;
+        ctx.fillStyle = '#00F0FF';
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function downloadCertificatePNG() {
+      const user = getActiveUser();
+      const bestWpm = Math.max(0, ...user.sessionHistory.map(s => s.wpm));
+      const avgAcc = user.sessionHistory.length > 0
+        ? Math.round(user.sessionHistory.reduce((a, b) => a + b.acc, 0) / user.sessionHistory.length)
+        : 100;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1400;
+      canvas.height = 950;
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = '#090a0f';
+      ctx.fillRect(0, 0, 1400, 950);
+
+      // Gold & Cyan Borders
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(36, 36, 1328, 878);
+      ctx.strokeStyle = '#00F0FF';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(56, 56, 1288, 838);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#00F0FF';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText("PRINTKAY'S TECH • PRINTKAY'S DIGITAL ENTERPRISE", 700, 140);
+
+      ctx.fillStyle = '#F59E0B';
+      ctx.font = 'bold 22px monospace';
+      ctx.fillText('OFFICIAL CERTIFICATE OF TYPING PROFICIENCY', 700, 210);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 54px sans-serif';
+      ctx.fillText('Kay Teaches Typing Mastery', 700, 285);
+
+      ctx.fillStyle = '#9CA3AF';
+      ctx.font = '24px sans-serif';
+      ctx.fillText('This certifies that', 700, 360);
+
+      ctx.fillStyle = '#00F0FF';
+      ctx.font = 'bold 62px sans-serif';
+      ctx.fillText(user.name, 700, 445);
+
+      ctx.fillStyle = '#D1D5DB';
+      ctx.font = '24px sans-serif';
+      ctx.fillText('has demonstrated verified touch-typing fluency and ergonomic speed-accuracy mastery.', 700, 520);
+
+      // Stats
+      ctx.fillStyle = '#10B981';
+      ctx.font = 'bold 38px monospace';
+      ctx.fillText(`NET SPEED: ${bestWpm} WPM   |   ACCURACY: ${avgAcc}%`, 700, 620);
+
+      ctx.fillStyle = '#9CA3AF';
+      ctx.font = '20px monospace';
+      ctx.fillText(`Verification ID: ${user.certId}   •   Issued: ${new Date().toLocaleDateString()}`, 700, 790);
+
+      const link = document.createElement('a');
+      link.download = `${user.name.replace(/\s+/g, '_')}_PrintKay_Typing_Certificate.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    /*************************************************************************
+     * 11. MULTI-USER PROFILE SWITCHER & NAVIGATION
+     *************************************************************************/
+    function renderProfilesModal() {
+      const list = document.getElementById('profiles-list');
+      list.innerHTML = AppState.users.map(u => {
+        const isCurrent = u.id === AppState.activeUserId;
+        const best = Math.max(0, ...u.sessionHistory.map(s => s.wpm));
+        return `
+          <div onclick="switchUserProfile('${u.id}')" class="p-3 rounded-xl border ${isCurrent ? 'bg-cyanElectric/15 border-cyanElectric' : 'bg-white/5 border-white/10 hover:bg-white/10'} flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-cyanElectric/20 text-cyanElectric font-bold text-xs flex items-center justify-center">${u.name.slice(0, 2).toUpperCase()}</div>
+              <div>
+                <div class="text-xs font-bold text-white">${u.name}</div>
+                <div class="text-[10px] font-mono text-gray-400">Best: ${best} WPM • ${u.xp} XP</div>
+              </div>
+            </div>
+            ${isCurrent ? '<span class="text-[10px] font-mono text-cyanElectric font-bold">ACTIVE</span>' : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchUserProfile(id) {
+      AppState.activeUserId = id;
+      saveState();
+      refreshAllUI();
+      renderProfilesModal();
+    }
+
+    function createNewProfile() {
+      const inp = document.getElementById('new-profile-name');
+      const name = inp.value.trim();
+      if (!name) return;
+      const newUser = createDefaultUser(name);
+      AppState.users.push(newUser);
+      AppState.activeUserId = newUser.id;
+      inp.value = '';
+      saveState();
+      refreshAllUI();
+      renderProfilesModal();
+    }
+
+    function exportProfileJSON() {
+      const user = getActiveUser();
+      const blob = new Blob([JSON.stringify(user, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${user.name.replace(/\s+/g, '_')}_KTT_Profile.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('import-profile-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (imported && imported.name) {
+            imported.id = 'usr_' + Date.now();
+            AppState.users.push(imported);
+            AppState.activeUserId = imported.id;
+            saveState();
+            refreshAllUI();
+            renderProfilesModal();
+          }
+        } catch (err) {
+          console.error('Invalid JSON profile');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('txt-file-upload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('custom-passage-input').value = ev.target.result;
+      };
+      reader.readAsText(file);
+    });
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        if (btn.dataset.nav === viewName) {
+          btn.classList.add('bg-cyanElectric/15', 'text-cyanElectric', 'border', 'border-cyanElectric/30');
+          btn.classList.remove('text-gray-400');
+        } else {
+          btn.classList.remove('bg-cyanElectric/15', 'text-cyanElectric', 'border', 'border-cyanElectric/30');
+          btn.classList.add('text-gray-400');
+        }
+      });
+
+      if (viewName === 'dashboard') {
+        setTimeout(drawTelemetryChart, 50);
+      } else if (viewName === 'arcade') {
+        drawArcadeIdleScreen();
+      }
+
+      // Close mobile sidebar
+      document.getElementById('sidebar-nav').classList.add('-translate-x-full');
+    }
+
+    function refreshAllUI() {
+      const user = getActiveUser();
+      const level = Math.floor(user.xp / 250) + 1;
+      const xpPct = Math.round(((user.xp % 250) / 250) * 100);
+      const tierName = level >= 8 ? 'Master' : level >= 5 ? 'Proficient' : level >= 3 ? 'Apprentice' : 'Novice';
+
+      document.getElementById('hdr-username').textContent = user.name;
+      document.getElementById('hdr-avatar').textContent = user.name.slice(0, 2).toUpperCase();
+      document.getElementById('hdr-streak').textContent = `${user.streak} Day${user.streak > 1 ? 's' : ''}`;
+      document.getElementById('hdr-level').textContent = `LVL ${level} • ${tierName}`;
+      document.getElementById('hdr-xp-bar').style.width = `${xpPct}%`;
+
+      document.getElementById('dash-welcome-name').textContent = user.name;
+      document.getElementById('cert-candidate-name').textContent = user.name;
+      document.getElementById('cert-id').textContent = user.certId;
+      document.getElementById('cert-tier').textContent = tierName;
+      document.getElementById('cert-date').textContent = `Issued: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+
+      const wpms = user.sessionHistory.map(s => s.wpm);
+      const accs = user.sessionHistory.map(s => s.acc);
+      const bestWpm = wpms.length ? Math.max(...wpms) : 0;
+      const avgWpm = wpms.length ? Math.round(wpms.reduce((a, b) => a + b, 0) / wpms.length) : 0;
+      const avgAcc = accs.length ? Math.round(accs.reduce((a, b) => a + b, 0) / accs.length) : 100;
+
+      document.getElementById('kpi-best-wpm').textContent = bestWpm;
+      document.getElementById('kpi-avg-wpm').textContent = `Avg: ${avgWpm} WPM`;
+      document.getElementById('kpi-accuracy').textContent = `${avgAcc}%`;
+      document.getElementById('cert-wpm').textContent = `${bestWpm} WPM`;
+      document.getElementById('cert-acc').textContent = `${avgAcc}%`;
+
+      const completedCount = Object.keys(user.completedLessons).length;
+      const totalStars = Object.values(user.completedLessons).reduce((a, b) => a + b, 0);
+      document.getElementById('kpi-lessons').textContent = `${completedCount} / ${CURRICULUM_LESSONS.length}`;
+      document.getElementById('kpi-stars').textContent = `★ ${totalStars} Stars Earned`;
+
+      const totalStrokes = Object.values(user.keyMetrics).reduce((sum, m) => sum + m.hits + m.misses, 0);
+      document.getElementById('kpi-keystrokes').textContent = totalStrokes.toLocaleString();
+
+      const weak = getWeakestKeys(1);
+      document.getElementById('kpi-weakest-key').textContent = weak.length
+        ? `Weakest Key: [${weak[0].ch.toUpperCase()}] (${weak[0].avgMs}ms)`
+        : 'Weakest Key: None';
+
+      renderHeatmapKeyboard();
+      renderCurriculum();
+      renderCoachView();
+      drawTelemetryChart();
+    }
+
+    /*************************************************************************
+     * 12. GLOBAL EVENT LISTENERS & BOOTSTRAP
+     *************************************************************************/
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.nav));
+    });
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('sidebar-nav').classList.toggle('-translate-x-full');
+    });
+
+    document.getElementById('sound-profile-select').addEventListener('change', (e) => {
+      SoundEngine.profile = e.target.value;
+      SoundEngine.playKey(false);
+    });
+
+    document.getElementById('toggle-hands-btn').addEventListener('click', () => {
+      const vk = document.getElementById('virtual-keyboard-wrapper');
+      const hidden = vk.classList.toggle('hidden');
+      document.getElementById('toggle-hands-btn').querySelector('span').textContent = hidden ? 'Hands: OFF' : 'Hands: ON';
+    });
+
+    document.getElementById('open-profile-modal-btn').addEventListener('click', () => {
+      renderProfilesModal();
+      document.getElementById('profile-modal').classList.remove('hidden');
+    });
+
+    const typingWrapper = document.getElementById('typing-box-wrapper');
+    typingWrapper.addEventListener('keydown', handleTypingKeydown);
+    typingWrapper.addEventListener('blur', () => {
+      if (TypingEngine.active) {
+        document.getElementById('focus-overlay').classList.remove('hidden');
+      }
+    });
+    typingWrapper.addEventListener('focus', () => {
+      document.getElementById('focus-overlay').classList.add('hidden');
+    });
+
+    window.addEventListener('resize', drawTelemetryChart);
+
+    window.onload = () => {
+      lucide.createIcons();
+      loadState();
+      buildVirtualKeyboard();
+      refreshAllUI();
+    };
+  </script>
+</body>
+</html>

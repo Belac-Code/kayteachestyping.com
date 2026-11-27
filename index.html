@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kay Teaches Typing PRO v2.6 — Sign In & Trainee Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#05080A',
+            cyanAccent: '#00F0FF',
+            emeraldAccent: '#10B981',
+          },
+          keyframes: {
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%, 60%': { transform: 'translateX(-6px)' },
+              '40%, 80%': { transform: 'translateX(6px)' },
+            },
+          },
+          animation: {
+            shake: 'shake 0.35s ease-in-out',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #05080A;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Full-bleed dark keyboard photography + obsidian vignette */
+    .bg-keyboard-stage {
+      background-image:
+        radial-gradient(circle at 25% 35%, rgba(0, 240, 255, 0.12), transparent 48%),
+        radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.10), transparent 50%),
+        linear-gradient(115deg, rgba(5, 8, 10, 0.90) 15%, rgba(5, 8, 10, 0.78) 55%, rgba(5, 8, 10, 0.93) 100%),
+        url('https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=2000&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    .glass-panel {
+      background: rgba(11, 17, 22, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .input-field {
+      background: rgba(5, 8, 10, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.2s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #00F0FF;
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.14);
+    }
+
+    .cursor-blink {
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body class="bg-keyboard-stage min-h-screen flex flex-col justify-between selection:bg-cyanAccent/30 selection:text-cyanAccent">
+
+  <!-- Interactive Keystroke Ripple Canvas -->
+  <canvas id="ripple-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- Minimalist Top Navigation -->
+  <header class="relative z-10 w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-cyanAccent/10 border border-cyanAccent/30 flex items-center justify-center text-cyanAccent font-mono font-bold text-lg shadow-[0_0_20px_rgba(0,240,255,0.2)]">
+        K
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold tracking-tight text-white text-base sm:text-lg">Kay Teaches Typing</span>
+          <span class="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider rounded bg-emeraldAccent/15 text-emeraldAccent border border-emeraldAccent/30">
+            PRO v2.6
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400">Built by <span class="text-slate-200 font-medium">PrintKay’s Tech</span> • PrintKay’s Digital Enterprise</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button
+        id="sound-toggle-btn"
+        type="button"
+        class="px-3.5 py-2 rounded-xl glass-panel text-xs font-mono text-slate-300 hover:text-cyanAccent hover:border-cyanAccent/40 transition flex items-center gap-2"
+        title="Toggle Thocky Linear Switch Audio"
+      >
+        <span id="sound-indicator" class="w-2 h-2 rounded-full bg-emeraldAccent"></span>
+        <span id="sound-label">Thocky Linear: ON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content: Spacious Split Layout -->
+  <main class="relative z-10 w-full max-w-6xl mx-auto px-6 py-8 my-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+    <!-- Left Column: Editorial Headline & Minimal Live Practice Strip -->
+    <section class="lg:col-span-6 space-y-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-cyanAccent">
+        <span class="w-1.5 h-1.5 rounded-full bg-cyanAccent animate-ping"></span>
+        ICT Training Suite • AI Keystroke Telemetry
+      </div>
+
+      <div class="space-y-4">
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
+          Master touch-typing <br />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanAccent to-emeraldAccent">
+            without looking down.
+          </span>
+        </h1>
+        <p class="text-slate-300 text-base sm:text-lg max-w-lg leading-relaxed">
+          Real-time latency heatmaps, 5-tier structured modules, and verified ICT certification powered by Kay AI.
+        </p>
+      </div>
+
+      <!-- Clean Interactive Live Practice Strip -->
+      <div class="glass-panel rounded-2xl p-5 max-w-lg space-y-3">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+          <span class="text-cyanAccent font-semibold">TRY LIVE</span>
+          <div class="flex items-center gap-4">
+            <span>WPM: <strong id="live-wpm" class="text-white">0</strong></span>
+            <span>ACC: <strong id="live-acc" class="text-emeraldAccent">100%</strong></span>
+            <button id="reset-demo-btn" type="button" class="text-slate-400 hover:text-white underline">Reset</button>
+          </div>
+        </div>
+
+        <div
+          id="demo-box"
+          tabindex="0"
+          class="relative p-4 rounded-xl bg-obsidian/80 border border-white/10 font-mono text-sm sm:text-base leading-relaxed cursor-text focus:outline-none focus:border-cyanAccent/60 transition"
+        >
+          <div id="demo-text" class="select-none tracking-wide"></div>
+          <p id="demo-hint" class="mt-2 text-[11px] text-slate-500">Click here and type the phrase above to test Thocky Linear switches...</p>
+        </div>
+
+        <!-- Minimal Home-Row Anchor Bar -->
+        <div class="flex items-center justify-between pt-1 text-[11px] font-mono text-slate-400">
+          <span>Anchors: <strong class="text-cyanAccent">F</strong> &amp; <strong class="text-cyanAccent">J</strong></span>
+          <div class="flex gap-1.5">
+            <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10">A</span>
+            <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10">S</span>
+            <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10">D</span>
+            <span class="px-2 py-0.5 rounded bg-cyanAccent/15 border border-cyanAccent/40 text-cyanAccent">F</span>
+            <span class="w-2"></span>
+            <span class="px-2 py-0.5 rounded bg-cyanAccent/15 border border-cyanAccent/40 text-cyanAccent">J</span>
+            <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10">K</span>
+            <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10">L</span>
+            <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10">;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Focused Sign-In & Create Account Card -->
+    <section class="lg:col-span-6 flex justify-center lg:justify-end">
+      <div id="auth-card" class="glass-panel w-full max-w-md rounded-3xl p-7 sm:p-8 space-y-6">
+
+        <!-- Segmented Tab Switcher -->
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-obsidian/90 border border-white/10">
+          <button
+            id="tab-signin"
+            type="button"
+            class="py-2.5 text-sm font-semibold rounded-lg bg-cyanAccent text-obsidian shadow transition"
+          >
+            Sign In
+          </button>
+          <button
+            id="tab-signup"
+            type="button"
+            class="py-2.5 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <!-- Status / Error Alert Banner -->
+        <div id="auth-alert" class="hidden rounded-xl px-4 py-3 text-xs font-medium border"></div>
+
+        <!-- SIGN IN FORM -->
+        <form id="signin-form" class="space-y-4" novalidate>
+          <div>
+            <label for="signin-identifier" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+              Email or Trainee ID
+            </label>
+            <input
+              id="signin-identifier"
+              type="text"
+              required
+              placeholder="e.g. trainee01@printkay.com or Trainee 01"
+              class="input-field w-full px-4 py-3 rounded-xl text-sm text-white placeholder-slate-500"
+            />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="signin-password" class="block text-xs font-mono uppercase tracking-wider text-slate-400">
+                Password
+              </label>
+              <button type="button" id="toggle-signin-pw" class="text-[11px] font-mono text-cyanAccent hover:underline">
+                Show
+              </button>
+            </div>
+            <input
+              id="signin-password"
+              type="password"
+              required
+              placeholder="••••••••"
+              class="input-field w-full px-4 py-3 rounded-xl text-sm text-white placeholder-slate-500"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyanAccent to-emeraldAccent text-obsidian font-bold text-sm tracking-wide hover:opacity-95 active:scale-[0.99] transition shadow-[0_0_25px_rgba(0,240,255,0.25)]"
+          >
+            Sign In to Command Dashboard →
+          </button>
+        </form>
+
+        <!-- CREATE ACCOUNT FORM -->
+        <form id="signup-form" class="hidden space-y-4" novalidate>
+          <!-- Live Trainee Pass Badge -->
+          <div class="p-3.5 rounded-xl bg-obsidian/80 border border-cyanAccent/25 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-mono uppercase tracking-widest text-cyanAccent">Trainee Pass Preview</p>
+              <p id="pass-name-preview" class="text-sm font-bold text-white mt-0.5">New Trainee</p>
+            </div>
+            <span id="pass-track-preview" class="px-2.5 py-1 rounded-lg bg-emeraldAccent/15 border border-emeraldAccent/30 text-[11px] font-mono text-emeraldAccent">
+              ICT Track
+            </span>
+          </div>
+
+          <div>
+            <label for="signup-name" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+              Full Name / Trainee ID
+            </label>
+            <input
+              id="signup-name"
+              type="text"
+              required
+              placeholder="e.g. Trainee 01"
+              class="input-field w-full px-4 py-3 rounded-xl text-sm text-white placeholder-slate-500"
+            />
+          </div>
+
+          <div>
+            <label for="signup-email" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+              Email Address
+            </label>
+            <input
+              id="signup-email"
+              type="email"
+              required
+              placeholder="trainee@printkay.com"
+              class="input-field w-full px-4 py-3 rounded-xl text-sm text-white placeholder-slate-500"
+            />
+          </div>
+
+          <div>
+            <label for="signup-track" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+              Training Mode
+            </label>
+            <select
+              id="signup-track"
+              class="input-field w-full px-4 py-3 rounded-xl text-sm text-white"
+            >
+              <option value="ICT Track">ICT Center Trainee (Certification)</option>
+              <option value="Speed Mastery">Personal Speed &amp; Accuracy</option>
+              <option value="Developer">Code &amp; Symbol Precision</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="signup-password" class="block text-xs font-mono uppercase tracking-wider text-slate-400">
+                Create Password
+              </label>
+              <span id="pw-strength-text" class="text-[11px] font-mono text-slate-500">Min 4 chars</span>
+            </div>
+            <input
+              id="signup-password"
+              type="password"
+              required
+              placeholder="Create a password"
+              class="input-field w-full px-4 py-3 rounded-xl text-sm text-white placeholder-slate-500"
+            />
+            <div class="grid grid-cols-3 gap-1.5 mt-2">
+              <div id="str-1" class="h-1 rounded-full bg-white/10 transition-colors"></div>
+              <div id="str-2" class="h-1 rounded-full bg-white/10 transition-colors"></div>
+              <div id="str-3" class="h-1 rounded-full bg-white/10 transition-colors"></div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyanAccent to-emeraldAccent text-obsidian font-bold text-sm tracking-wide hover:opacity-95 active:scale-[0.99] transition shadow-[0_0_25px_rgba(0,240,255,0.25)]"
+          >
+            Create Trainee Account →
+          </button>
+        </form>
+
+        <!-- Divider & Guest Quick Entry -->
+        <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-3">
+          <span class="text-xs text-slate-400">Just testing a station?</span>
+          <button
+            id="guest-launch-btn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-cyanAccent transition"
+          >
+            Guest Session →
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 w-full max-w-6xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+    <p>Kay Teaches Typing • Built by <span class="text-slate-300">PrintKay’s Tech</span> under <span class="text-slate-300">PrintKay’s Digital Enterprise</span></p>
+    <p class="font-mono">Local Profile Sync • <span class="text-cyanAccent">dashboard.html</span> Ready</p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ==========================================
+      // 1. SYNTHESIZED "THOCKY LINEAR" KEY SOUND
+      // ==========================================
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function playThock() {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) audioCtx = new AudioContextClass();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(165 + Math.random() * 25, now);
+          osc.frequency.exponentialRampToValueAtTime(52, now + 0.055);
+
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.065);
+        } catch (err) {
+          // Silently ignore audio block if browser restricts autoplay
+        }
+      }
+
+      const soundToggleBtn = document.getElementById('sound-toggle-btn');
+      const soundIndicator = document.getElementById('sound-indicator');
+      const soundLabel = document.getElementById('sound-label');
+
+      if (soundToggleBtn) {
+        soundToggleBtn.addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          if (soundIndicator) {
+            soundIndicator.className = soundEnabled
+              ? 'w-2 h-2 rounded-full bg-emeraldAccent'
+              : 'w-2 h-2 rounded-full bg-slate-500';
+          }
+          if (soundLabel) {
+            soundLabel.textContent = soundEnabled ? 'Thocky Linear: ON' : 'Thocky Linear: OFF';
+          }
+          if (soundEnabled) playThock();
+        });
+      }
+
+      // ==========================================
+      // 2. SUBTLE KEYSTROKE RIPPLE CANVAS
+      // ==========================================
+      const canvas = document.getElementById('ripple-canvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      const ripples = [];
+
+      function resizeCanvas() {
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function spawnRipple() {
+        if (!canvas) return;
+        ripples.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 4,
+          maxR: 95,
+          alpha: 0.25,
+        });
+      }
+
+      function animateRipples() {
+        if (ctx && canvas) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const p = ripples[i];
+            p.r += 2.2;
+            p.alpha -= 0.006;
+            if (p.alpha <= 0) {
+              ripples.splice(i, 1);
+              continue;
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(0, 240, 255, ${p.alpha})`;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        }
+        requestAnimationFrame(animateRipples);
+      }
+      animateRipples();
+
+      // ==========================================
+      // 3. CLEAN INTERACTIVE LIVE TYPING DEMO
+      // ==========================================
+      const samplePhrase = 'Keep wrists elevated and anchor index fingers on F and J.';
+      let typedIndex = 0;
+      let mistakes = 0;
+      let startTime = null;
+
+      const demoBox = document.getElementById('demo-box');
+      const demoText = document.getElementById('demo-text');
+      const demoHint = document.getElementById('demo-hint');
+      const liveWpmEl = document.getElementById('live-wpm');
+      const liveAccEl = document.getElementById('live-acc');
+      const resetDemoBtn = document.getElementById('reset-demo-btn');
+
+      function renderDemoText() {
+        if (!demoText) return;
+        let html = '';
+        for (let i = 0; i < samplePhrase.length; i++) {
+          const ch = samplePhrase[i];
+          if (i < typedIndex) {
+            html += `<span class="text-emeraldAccent">${ch}</span>`;
+          } else if (i === typedIndex) {
+            html += `<span class="bg-cyanAccent/25 text-white border-b-2 border-cyanAccent">${ch}</span>`;
+          } else {
+            html += `<span class="text-slate-400">${ch}</span>`;
+          }
+        }
+        demoText.innerHTML = html;
+      }
+
+      function resetDemo() {
+        typedIndex = 0;
+        mistakes = 0;
+        startTime = null;
+        if (liveWpmEl) liveWpmEl.textContent = '0';
+        if (liveAccEl) liveAccEl.textContent = '100%';
+        if (demoHint) demoHint.textContent = 'Click here and type the phrase above to test Thocky Linear switches...';
+        renderDemoText();
+      }
+
+      if (resetDemoBtn) {
+        resetDemoBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          resetDemo();
+          if (demoBox) demoBox.focus();
+        });
+      }
+
+      if (demoBox) {
+        demoBox.addEventListener('keydown', (e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          if (e.key.length !== 1 && e.key !== 'Backspace') return;
+          e.preventDefault();
+
+          playThock();
+          spawnRipple();
+
+          if (!startTime) startTime = Date.now();
+
+          if (e.key === 'Backspace') {
+            if (typedIndex > 0) typedIndex--;
+          } else if (typedIndex < samplePhrase.length) {
+            if (e.key === samplePhrase[typedIndex]) {
+              typedIndex++;
+            } else {
+              mistakes++;
+            }
+          }
+
+          const elapsedMin = Math.max((Date.now() - startTime) / 60000, 1 / 60);
+          const wpm = Math.round((typedIndex / 5) / elapsedMin);
+          const totalAttempts = typedIndex + mistakes;
+          const acc = totalAttempts > 0 ? Math.max(0, Math.round((typedIndex / totalAttempts) * 100)) : 100;
+
+          if (liveWpmEl) liveWpmEl.textContent = String(wpm);
+          if (liveAccEl) liveAccEl.textContent = `${acc}%`;
+
+          if (typedIndex === samplePhrase.length && demoHint) {
+            demoHint.textContent = 'Phrase completed! Sign in or create an account to unlock all 17 lessons.';
+          }
+
+          renderDemoText();
+        });
+      }
+
+      renderDemoText();
+
+      // Play subtle thock on any form input typing without interfering with form focus
+      document.querySelectorAll('input').forEach((inp) => {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key.length === 1 || e.key === 'Backspace') {
+            playThock();
+            spawnRipple();
+          }
+        });
+      });
+
+      // ==========================================
+      // 4. AUTHENTICATION & LOCALSTORAGE LOGIC
+      // ==========================================
+      const STORAGE_ACCOUNTS_KEY = 'kay_typing_accounts';
+      const STORAGE_ACTIVE_KEY = 'kay_typing_active_user';
+
+      const tabSignin = document.getElementById('tab-signin');
+      const tabSignup = document.getElementById('tab-signup');
+      const signinForm = document.getElementById('signin-form');
+      const signupForm = document.getElementById('signup-form');
+      const authAlert = document.getElementById('auth-alert');
+      const authCard = document.getElementById('auth-card');
+
+      function getSavedAccounts() {
+        try {
+          const raw = localStorage.getItem(STORAGE_ACCOUNTS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveAccounts(accounts) {
+        localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(accounts));
+      }
+
+      function showAlert(message, type = 'error') {
+        if (!authAlert) return;
+        authAlert.textContent = message;
+        authAlert.classList.remove('hidden', 'bg-rose-500/15', 'border-rose-500/40', 'text-rose-300', 'bg-emeraldAccent/15', 'border-emeraldAccent/40', 'text-emeraldAccent');
+
+        if (type === 'success') {
+          authAlert.classList.add('bg-emeraldAccent/15', 'border-emeraldAccent/40', 'text-emeraldAccent');
+        } else {
+          authAlert.classList.add('bg-rose-500/15', 'border-rose-500/40', 'text-rose-300');
+          if (authCard) {
+            authCard.classList.remove('animate-shake');
+            void authCard.offsetWidth;
+            authCard.classList.add('animate-shake');
+          }
+        }
+      }
+
+      function clearAlert() {
+        if (authAlert) authAlert.classList.add('hidden');
+      }
+
+      function switchTab(mode) {
+        clearAlert();
+        if (mode === 'signin') {
+          if (tabSignin) tabSignin.className = 'py-2.5 text-sm font-semibold rounded-lg bg-cyanAccent text-obsidian shadow transition';
+          if (tabSignup) tabSignup.className = 'py-2.5 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
+          if (signinForm) signinForm.classList.remove('hidden');
+          if (signupForm) signupForm.classList.add('hidden');
+        } else {
+          if (tabSignup) tabSignup.className = 'py-2.5 text-sm font-semibold rounded-lg bg-cyanAccent text-obsidian shadow transition';
+          if (tabSignin) tabSignin.className = 'py-2.5 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
+          if (signupForm) signupForm.classList.remove('hidden');
+          if (signinForm) signinForm.classList.add('hidden');
+        }
+      }
+
+      if (tabSignin) tabSignin.addEventListener('click', () => switchTab('signin'));
+      if (tabSignup) tabSignup.addEventListener('click', () => switchTab('signup'));
+
+      // Show/Hide Sign-In Password
+      const toggleSigninPw = document.getElementById('toggle-signin-pw');
+      const signinPwInput = document.getElementById('signin-password');
+      if (toggleSigninPw && signinPwInput) {
+        toggleSigninPw.addEventListener('click', () => {
+          const isHidden = signinPwInput.type === 'password';
+          signinPwInput.type = isHidden ? 'text' : 'password';
+          toggleSigninPw.textContent = isHidden ? 'Hide' : 'Show';
+        });
+      }
+
+      // Live Trainee Pass Preview & Password Strength Meter
+      const signupNameInput = document.getElementById('signup-name');
+      const signupTrackSelect = document.getElementById('signup-track');
+      const passNamePreview = document.getElementById('pass-name-preview');
+      const passTrackPreview = document.getElementById('pass-track-preview');
+      const signupPwInput = document.getElementById('signup-password');
+      const pwStrengthText = document.getElementById('pw-strength-text');
+      const strBars = [
+        document.getElementById('str-1'),
+        document.getElementById('str-2'),
+        document.getElementById('str-3'),
+      ];
+
+      if (signupNameInput && passNamePreview) {
+        signupNameInput.addEventListener('input', () => {
+          passNamePreview.textContent = signupNameInput.value.trim() || 'New Trainee';
+        });
+      }
+
+      if (signupTrackSelect && passTrackPreview) {
+        signupTrackSelect.addEventListener('change', () => {
+          passTrackPreview.textContent = signupTrackSelect.value;
+        });
+      }
+
+      if (signupPwInput) {
+        signupPwInput.addEventListener('input', () => {
+          const val = signupPwInput.value;
+          let score = 0;
+          if (val.length >= 4) score++;
+          if (val.length >= 7) score++;
+          if (/[0-9!@#$%^&*]/.test(val) && val.length >= 6) score++;
+
+          strBars.forEach((bar, idx) => {
+            if (!bar) return;
+            bar.className = 'h-1 rounded-full transition-colors ';
+            if (idx < score) {
+              bar.className += score === 1 ? 'bg-rose-400' : score === 2 ? 'bg-amber-400' : 'bg-emeraldAccent';
+            } else {
+              bar.className += 'bg-white/10';
+            }
+          });
+
+          if (pwStrengthText) {
+            pwStrengthText.textContent =
+              val.length === 0 ? 'Min 4 chars' : score === 1 ? 'Weak' : score === 2 ? 'Good' : 'Strong';
+          }
+        });
+      }
+
+      // Redirect helper to dashboard.html
+      function launchDashboard(userProfile) {
+        localStorage.setItem(STORAGE_ACTIVE_KEY, JSON.stringify(userProfile));
+        showAlert(`Welcome, ${userProfile.name}! Launching Kay Teaches Typing...`, 'success');
+        setTimeout(() => {
+          document.location = 'dashboard.html';
+        }, 650);
+      }
+
+      // CREATE ACCOUNT HANDLER
+      if (signupForm) {
+        signupForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = (document.getElementById('signup-name')?.value || '').trim();
+          const email = (document.getElementById('signup-email')?.value || '').trim().toLowerCase();
+          const track = document.getElementById('signup-track')?.value || 'ICT Track';
+          const password = document.getElementById('signup-password')?.value || '';
+
+          if (!name || !email || !password) {
+            showAlert('Please fill in your Trainee Name, Email, and Password.');
+            return;
+          }
+
+          if (password.length < 4) {
+            showAlert('Password must be at least 4 characters long.');
+            return;
+          }
+
+          const accounts = getSavedAccounts();
+          const existingIdx = accounts.findIndex((acc) => acc.email === email);
+
+          const newAccount = {
+            name,
+            email,
+            track,
+            password,
+            createdAt: new Date().toISOString(),
+          };
+
+          if (existingIdx > -1) {
+            accounts[existingIdx] = newAccount;
+          } else {
+            accounts.push(newAccount);
+          }
+
+          saveAccounts(accounts);
+
+          // Pre-fill Sign-In fields so created account matches Sign-In
+          const signinIdEl = document.getElementById('signin-identifier');
+          const signinPwEl = document.getElementById('signin-password');
+          if (signinIdEl) signinIdEl.value = email;
+          if (signinPwEl) signinPwEl.value = password;
+
+          launchDashboard(newAccount);
+        });
+      }
+
+      // SIGN IN HANDLER (Validates against Created Accounts -> redirects to dashboard.html)
+      if (signinForm) {
+        signinForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const identifier = (document.getElementById('signin-identifier')?.value || '').trim().toLowerCase();
+          const password = document.getElementById('signin-password')?.value || '';
+
+          if (!identifier || !password) {
+            showAlert('Enter your Email or Trainee ID and Password.');
+            return;
+          }
+
+          const accounts = getSavedAccounts();
+          const matchedAccount = accounts.find(
+            (acc) =>
+              (acc.email.toLowerCase() === identifier || acc.name.toLowerCase() === identifier) &&
+              acc.password === password
+          );
+
+          if (!matchedAccount) {
+            showAlert('Account not found or password does not match. Create an account first.');
+            return;
+          }
+
+          launchDashboard(matchedAccount);
+        });
+      }
+
+      // GUEST SESSION LAUNCHER
+      const guestLaunchBtn = document.getElementById('guest-launch-btn');
+      if (guestLaunchBtn) {
+        guestLaunchBtn.addEventListener('click', () => {
+          launchDashboard({
+            name: 'Trainee 01 (Guest)',
+            email: 'guest@printkay.local',
+            track: 'Guest Session',
+            createdAt: new Date().toISOString(),
+          });
+        });
+      }
+    });
+  </script>
+</body>
+</html>
